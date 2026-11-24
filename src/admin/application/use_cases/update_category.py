@@ -1,4 +1,7 @@
+import logging
 from catalog.domain.entities.category import Category
+
+logger = logging.getLogger(__name__)
 
 
 class UpdateCategoryUseCase:
@@ -11,27 +14,33 @@ class UpdateCategoryUseCase:
         name: str | None = None,
         parent_id: int | None = None
     ) -> Category:
+        logger.info("Updating category_id=%d", category_id)
         # Validate category exists
         existing = await self.category_repo.get_by_id(category_id)
         if existing is None:
+            logger.warning("Update category failed: category not found for id=%d", category_id)
             raise ValueError("Category does not exist")
 
         # Validate name (if provided)
         if name is not None and name.strip() == "":
+            logger.warning("Update category failed: name cannot be empty")
             raise ValueError("Category name cannot be empty")
 
         # Validate parent category (if provided)
         if parent_id is not None:
             # Prevent self-reference
             if parent_id == category_id:
+                logger.warning("Update category failed: category cannot be its own parent")
                 raise ValueError("Category cannot be its own parent")
 
             parent = await self.category_repo.get_by_id(parent_id)
             if parent is None:
+                logger.warning("Update category failed: parent not found for parent_id=%d", parent_id)
                 raise ValueError("Parent category does not exist")
 
             # Prevent circular reference - check if parent is a descendant
             if await self._would_create_cycle(category_id, parent_id):
+                logger.warning("Update category failed: would create circular reference")
                 raise ValueError("Cannot set parent: would create circular reference")
 
         # Perform update
@@ -40,6 +49,7 @@ class UpdateCategoryUseCase:
             name=name,
             parent_id=parent_id
         )
+        logger.info("Category updated successfully for id=%d", category_id)
 
         return updated
 

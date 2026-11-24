@@ -1,8 +1,12 @@
+import logging
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from core.security.dependency_helpers import get_user_id_from_request
 from core.security.request_ip import get_client_ip
 from core.security.rate_limiting_service import RedisRateLimitService
+
+logger = logging.getLogger(__name__)
+
 
 class RateLimitMiddleware:
 
@@ -28,6 +32,7 @@ class RateLimitMiddleware:
         )
 
         if not ip_allowed:
+            logger.warning("Rate limit exceeded for IP: %s, path: %s", client_ip, request.url.path)
             return JSONResponse(
                 status_code=429,
                 content={
@@ -47,6 +52,7 @@ class RateLimitMiddleware:
             )
 
             if not user_allowed:
+                logger.warning("Rate limit exceeded for user_id: %s, path: %s", user_id, request.url.path)
                 return JSONResponse(
                     status_code=429,
                     content={

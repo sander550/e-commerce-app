@@ -1,7 +1,11 @@
+import logging
 from cart.domain.interfaces.cart_repo import ICartRepository
 from cart.domain.entities.cart_totals import CartTotals
 from catalog.domain.interfaces.product_repo import IProductRepository
 from core.config.settings import settings
+
+logger = logging.getLogger(__name__)
+
 
 class CalculateCartTotalsUseCase:
     def __init__(
@@ -15,8 +19,10 @@ class CalculateCartTotalsUseCase:
         self.tax_rate = tax_rate
 
     async def execute(self, user_id: int) -> CartTotals:
+        logger.info("Calculating cart totals for user_id=%d", user_id)
         cart = await self.cart_repo.get_by_user_id(user_id)
         if cart is None or not cart.items:
+            logger.info("No cart or empty cart for user_id=%d", user_id)
             return CartTotals(subtotal=0.0, tax=0.0, total=0.0)
 
         updated_items = []
@@ -56,6 +62,7 @@ class CalculateCartTotalsUseCase:
         # ---------------------------------------------------------
         total = subtotal + tax
 
+        logger.info("Cart totals calculated for user_id=%d: subtotal=%.2f, tax=%.2f, total=%.2f", user_id, subtotal, tax, total)
         return CartTotals(
             subtotal=subtotal,
             tax=tax,

@@ -1,5 +1,9 @@
+import logging
 import httpx
 from core.config.settings import settings
+
+logger = logging.getLogger(__name__)
+
 
 class PayPalService:
     def __init__(self):
@@ -12,6 +16,7 @@ class PayPalService:
         self.secret = settings.PAYPAL_SECRET
 
     async def get_access_token(self):
+        logger.debug("Requesting PayPal access token")
         async with httpx.AsyncClient() as client:
             res = await client.post(
                 f"{self.base_url}/v1/oauth2/token",
@@ -19,9 +24,11 @@ class PayPalService:
                 data={"grant_type": "client_credentials"},
                 headers={"Content-Type": "application/x-www-form-urlencoded"},
             )
+            logger.debug("PayPal access token retrieved")
             return res.json()["access_token"]
 
     async def create_order(self, amount: float):
+        logger.info("Creating PayPal order for amount=%.2f", amount)
         token = await self.get_access_token()
 
         async with httpx.AsyncClient() as client:
@@ -43,14 +50,16 @@ class PayPalService:
                         }
                     ],
                     "application_context": {
-                        "return_url": settings.PAYPAL_RETURN_URL,  # MUST point to /capture
+                        "return_url": settings.PAYPAL_RETURN_URL,
                         "cancel_url": settings.PAYPAL_CANCEL_URL,
                     },
                 },
             )
+            logger.info("PayPal order created successfully")
             return res.json()
 
     async def capture_order(self, order_id: str):
+        logger.info("Capturing PayPal order for order_id=%s", order_id)
         token = await self.get_access_token()
 
         async with httpx.AsyncClient() as client:
@@ -62,6 +71,7 @@ class PayPalService:
                     "Prefer": "return=representation",
                 },
             )
+            logger.info("PayPal order captured for order_id=%s", order_id)
             return res.json()
 
 

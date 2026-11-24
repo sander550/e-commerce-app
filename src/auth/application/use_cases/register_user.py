@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from auth.domain.entities.user import User
 from auth.domain.interfaces.user_repo import IUserRepository
@@ -9,6 +10,9 @@ from auth.infrastructure.helpers.password_hash import hash_password
 
 from auth.infrastructure.helpers.token_hash import hash_token
 from auth.domain.entities.refresh_token import RefreshToken
+
+logger = logging.getLogger(__name__)
+
 
 class RegisterUserUseCase:
 
@@ -23,8 +27,10 @@ class RegisterUserUseCase:
         self.domain = domain
 
     async def execute(self, email: str, password: str):
+        logger.info("Registering user with email=%s", email)
         # Check if email exists
         if await self.user_repo.get_by_email(email):
+            logger.warning("Registration failed: email already exists=%s", email)
             raise ValueError("Email already exists")
 
         # Validate password strength
@@ -45,6 +51,7 @@ class RegisterUserUseCase:
 
         # Save user
         user = await self.user_repo.create(user)
+        logger.info("User created with id=%d", user.id)
 
         # ACCESS TOKEN
         access_token = create_access_token({"sub": str(user.id)})
@@ -67,10 +74,11 @@ class RegisterUserUseCase:
 
         # Store hashed version
         await self.token_repo.create(db_entity)
+        logger.info("Refresh token created for user_id=%d", user.id)
 
         # Return RAW version to frontend
         return {
             "access_token": access_token,
-            "refresh_token": raw_refresh.token,  # RAW TOKEN
+            "refresh_token": raw_refresh.token,
             "user": user,
         }

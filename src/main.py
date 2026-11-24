@@ -8,6 +8,7 @@ import os
 from api.router import router
 from core.infrastructure.database import Base, engine
 from core.config.settings import settings
+from core.config.logging import logger
 
 # Event bus + events
 from core.events.event_bus import event_bus
@@ -26,12 +27,12 @@ async def lifespan(app: FastAPI):
     # ---------------------------------------------------------
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        print('tables created')
+        logger.info('tables created')
 
     event_bus.subscribe("payment.completed", mark_order_paid_handler)
     event_bus.subscribe("payment.completed", clear_cart_handler)
     event_bus.subscribe("payment.completed", send_payment_completed_handler)
-    print("[EventBus] Subscribed to payment_completed")
+    logger.info("[EventBus] Subscribed to payment_completed")
 
     yield
 

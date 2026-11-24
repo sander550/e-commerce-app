@@ -1,5 +1,9 @@
+import logging
 from catalog.domain.interfaces.product_repo import IProductRepository
 from cart.domain.interfaces.cart_repo import ICartRepository
+
+logger = logging.getLogger(__name__)
+
 
 class DeleteProductUseCase:
     def __init__(self, product_repo: IProductRepository, cart_repo: ICartRepository, vector_store):
@@ -8,8 +12,10 @@ class DeleteProductUseCase:
         self.vector_store = vector_store
 
     async def execute(self, product_id: int):
+        logger.info("Deleting product_id=%d", product_id)
         existing = await self.product_repo.get_by_id(product_id)
         if existing is None:
+            logger.warning("Delete product failed: product not found for id=%d", product_id)
             raise ValueError("Product does not exist")
 
         # Delete associated cart items first (to avoid FK constraint violation)
@@ -20,4 +26,4 @@ class DeleteProductUseCase:
 
         # Delete from Chroma
         await self.vector_store.delete(product_id)
-
+        logger.info("Product deleted successfully for id=%d", product_id)

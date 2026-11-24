@@ -1,6 +1,9 @@
+import logging
 from catalog.domain.entities.product import Product
 from catalog.domain.interfaces.category_repo import ICategoryRepository
 from catalog.domain.interfaces.product_repo import IProductRepository
+
+logger = logging.getLogger(__name__)
 
 
 class CreateProductUseCase:
@@ -24,23 +27,29 @@ class CreateProductUseCase:
         category_id: int,
         image_url: str | None
     ):
+        logger.info("Creating product: name=%s, price=%.2f, stock=%d, category_id=%d", name, price, stock, category_id)
         if not name or name.strip() == "":
+            logger.warning("Create product failed: name cannot be empty")
             raise ValueError("Product name cannot be empty")
 
         if price <= 0:
+            logger.warning("Create product failed: price must be greater than zero")
             raise ValueError("Price must be greater than zero")
 
         if stock < 0:
+            logger.warning("Create product failed: stock cannot be negative")
             raise ValueError("Stock cannot be negative")
 
         # Reject duplicate names (case-insensitive)
         existing = await self.product_repo.get_by_name(name.strip())
         if existing is not None:
+            logger.warning("Create product failed: duplicate name=%s", name)
             raise ValueError("This product name is already in use")
 
         # Validate category exists
         category = await self.category_repo.get_by_id(category_id)
         if category is None:
+            logger.warning("Create product failed: category not found for category_id=%d", category_id)
             raise ValueError("Category does not exist")
 
         text = (
@@ -65,13 +74,16 @@ class CreateProductUseCase:
 
         # Save to DB
         created = await self.product_repo.create(product)
+        logger.info("Product created with id=%d", created.id)
 
         # Add to Chroma. The DB write has already committed, so compensate if
         # the vector write fails: never keep a product that search cannot see.
         try:
             await self.vector_store.add(created.id, embedding)
         except Exception as e:
+            logger.error("Vector store add failed for product_id=%d: %s", created.id, str(e))
             await self.product_repo.delete(created.id)
             raise e
 
+        logger.info("Product created successfully with id=%d", created.id)
         return created

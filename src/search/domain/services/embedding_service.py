@@ -1,4 +1,7 @@
+import logging
 from core.infrastructure.ollama import OllamaClient
+
+logger = logging.getLogger(__name__)
 
 
 class EmbeddingService:
@@ -7,6 +10,7 @@ class EmbeddingService:
         self.client = ollama_client
 
     async def embed(self, input: str):
+        logger.debug("Generating embedding for input length=%d", len(input))
         response = self.client.embedding(model=self.model_name, input=input)
+        logger.debug("Embedding generated successfully")
         return response
-

@@ -1,5 +1,9 @@
+import logging
 from order.domain.interfaces.order_repo import IOrderRepository
 from order.domain.entities.order import Order
+
+logger = logging.getLogger(__name__)
+
 
 class UpdateOrderUseCase:
     def __init__(self, order_repo: IOrderRepository):
@@ -12,9 +16,11 @@ class UpdateOrderUseCase:
         shipping_address: str | None = None,
         delivery_method: str | None = None,
     ):
+        logger.info("Updating order_id=%d", order_id)
         # Validate order exists
         order = await self.order_repo.get_by_id(order_id)
         if order is None:
+            logger.warning("Update order failed: order not found for id=%d", order_id)
             raise ValueError("Order does not exist")
 
         # Validate status
@@ -26,12 +32,14 @@ class UpdateOrderUseCase:
                 "payed"
             ]
             if status not in valid_statuses:
+                logger.warning("Update order failed: invalid status=%s", status)
                 raise ValueError("Invalid order status")
 
         # Validate delivery method
         if delivery_method is not None:
             valid_methods = ["standard", "express", "pickup"]
             if delivery_method not in valid_methods:
+                logger.warning("Update order failed: invalid delivery_method=%s", delivery_method)
                 raise ValueError("Invalid delivery method")
 
         # Partial update: any field the admin did not supply (None) keeps its
@@ -56,4 +64,6 @@ class UpdateOrderUseCase:
 
 
         # Update fields
-        return await self.order_repo.save(new_order)
+        updated = await self.order_repo.save(new_order)
+        logger.info("Order updated successfully for id=%d", order_id)
+        return updated

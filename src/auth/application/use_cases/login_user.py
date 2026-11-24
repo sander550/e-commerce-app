@@ -1,3 +1,4 @@
+import logging
 from auth.domain.interfaces.user_repo import IUserRepository
 from auth.domain.interfaces.token_repo import IRefreshTokenRepository
 from auth.domain.services.auth_domain_service import AuthDomainService
@@ -7,6 +8,9 @@ from auth.infrastructure.helpers.refresh_token_generator import generate_refresh
 from auth.infrastructure.helpers.token_hash import hash_token
 from auth.domain.entities.refresh_token import RefreshToken
 from core.security.rate_limiting_service import RedisRateLimitService
+
+
+logger = logging.getLogger(__name__)
 
 
 class LoginUserUseCase:
@@ -29,10 +33,12 @@ class LoginUserUseCase:
             password: str,
             ip: str,
     ):
+        logger.info("Login attempt for email=%s from ip=%s", email, ip)
         # Check login email rate limit
         email_allowed = await self.rate_limiter.check_login_user_limit(email)
 
         if not email_allowed:
+            logger.warning("Login rate limit exceeded for email=%s", email)
             raise ValueError(
                 "Too many login attempts for this account. "
                 "Please try again later.")
@@ -41,6 +47,7 @@ class LoginUserUseCase:
         ip_allowed = await self.rate_limiter.check_login_ip_limit(ip)
 
         if not ip_allowed:
+            logger.warning("Login rate limit exceeded for ip=%s", ip)
             raise ValueError(
                 "Too many login attempts from this IP. "
                 "Please try again later.")
@@ -48,12 +55,14 @@ class LoginUserUseCase:
         user = await self.user_repo.get_by_email(email)
 
         if not user:
+            logger.warning("Login failed: user not found for email=%s", email)
             raise ValueError("Invalid credentials")
 
         if not verify_password(
                 password,
                 user.hashed_password,
         ):
+            logger.warning("Login failed: invalid password for email=%s", email)
             raise ValueError("Invalid credentials")
 
         # ACCESS TOKEN
@@ -81,6 +90,7 @@ class LoginUserUseCase:
 
         # STORE HASHED VERSION
         await self.token_repo.create(db_entity)
+        logger.info("Login successful for user_id=%d", user.id)
 
         # RETURN RAW VERSION TO FRONTEND
         return {

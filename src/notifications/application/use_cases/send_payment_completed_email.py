@@ -1,7 +1,9 @@
+import logging
 from auth.domain.interfaces.user_repo import IUserRepository
 from order.domain.interfaces.order_repo import IOrderRepository
 from payment.domain.interfaces.payment_repo import IPaymentRepository
 
+logger = logging.getLogger(__name__)
 
 
 class SendPaymentCompletedEmailUseCase:
@@ -18,12 +20,14 @@ class SendPaymentCompletedEmailUseCase:
         self.email_queue = email_queue
 
     async def execute(self, user_id: int, payment_id: int, order_id: int, amount: float):
+        logger.info("Sending payment completed email for user_id=%d, order_id=%d, payment_id=%d, amount=%.2f", user_id, order_id, payment_id, amount)
         # 1. Load domain objects
         user = await self.user_repo.get_by_id(user_id)
         order = await self.order_repo.get_by_id(order_id)
         payment = await self.payment_repo.get_by_id(payment_id)
 
         if not user or not order or not payment:
+            logger.warning("Email not sent: information not available for user_id=%d, order_id=%d, payment_id=%d", user_id, order_id, payment_id)
             raise ValueError("Information not available")
 
         # 2. Build email content
@@ -49,3 +53,4 @@ class SendPaymentCompletedEmailUseCase:
             subject=subject,
             body=body
         )
+        logger.info("Payment completed email queued for user_id=%d, email=%s", user_id, user.email)

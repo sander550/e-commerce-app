@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, Request, Response, HTTPException
 from fastapi.responses import JSONResponse
 
@@ -17,6 +18,7 @@ from core.application.use_case_factories.auth_factories import (
     get_logout_use_case
 )
 router = APIRouter(prefix="/auth", tags=["Auth"])
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------
 # REGISTER
@@ -28,11 +30,15 @@ async def register(
     use_case: RegisterUserUseCase = Depends(get_register_use_case)
 ):
     if user:
+        logger.warning("Registration attempt while already logged in")
         raise HTTPException(400, "Already logged in")
 
     try:
+        logger.info("Register request for email=%s", dto.email)
         result = await use_case.execute(dto.email, dto.password)
+        logger.info("User registered successfully with id=%d", result["user"].id)
     except Exception as e:
+        logger.error("Registration failed for email=%s: %s", dto.email, str(e))
         raise HTTPException(status_code=400, detail=str(e))
 
     response = JSONResponse({
@@ -77,10 +83,13 @@ async def login(
     ip = get_client_ip(request)
 
     try:
+        logger.info("Login request for email=%s from ip=%s", dto.email, ip)
         result = await use_case.execute(dto.email, dto.password, ip)
+        logger.info("Login successful for user_id=%d", result["user"].id)
     except ValueError as error:
         message = str(error)
         status_code = 429 if message.startswith("Too many login attempts") else 401
+        logger.warning("Login failed for email=%s: %s", dto.email, message)
         raise HTTPException(status_code=status_code, detail=message)
 
     response = JSONResponse({
@@ -95,7 +104,7 @@ async def login(
         key="access_token",
         value=result["access_token"],
         httponly=True,
-        secure=False, # In real production this should be True for all the auth cookies
+        secure=False,
         samesite="lax",
         max_age=60 * 15
     )
@@ -112,7 +121,6 @@ async def login(
     return response
 
 
-
 # ---------------------------------------------------------
 # LOGOUT
 # ---------------------------------------------------------
@@ -125,8 +133,11 @@ async def logout(
     refresh_token = request.cookies.get("refresh_token")
 
     try:
+        logger.info("Logout request")
         await use_case.execute(refresh_token)
+        logger.info("Logout successful")
     except Exception as e:
+        logger.error("Logout failed: %s", str(e))
         raise HTTPException(400, detail=str(e))
 
     response.delete_cookie("access_token", path="/")
@@ -140,11 +151,13 @@ async def get_current_user(
     user=Depends(auth_required)
 ):
     if user is None:
+        logger.warning("Profile access: not authenticated")
         raise HTTPException(
             status_code=401,
             detail="Not authenticated"
         )
 
+    logger.info("Profile accessed for user_id=%d", user.id)
     return UserReadDTO(
         id=user.id,
         email=user.email,

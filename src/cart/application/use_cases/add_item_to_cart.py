@@ -1,6 +1,10 @@
+import logging
 from cart.domain.interfaces.cart_repo import ICartRepository
 from catalog.domain.interfaces.product_repo import IProductRepository
 from cart.domain.entities.cart import Cart, CartItem
+
+logger = logging.getLogger(__name__)
+
 
 class AddItemToCartUseCase:
     def __init__(
@@ -12,14 +16,17 @@ class AddItemToCartUseCase:
         self.product_repo = product_repo
 
     async def execute(self, user_id: int, product_id: int, quantity: int) -> Cart:
+        logger.info("Adding item to cart for user_id=%d, product_id=%d, quantity=%d", user_id, product_id, quantity)
         # ---------------------------------------------------------
         # 1. Load product
         # ---------------------------------------------------------
         product = await self.product_repo.get_by_id(product_id)
         if product is None:
+            logger.warning("Add item failed: product not found for product_id=%d", product_id)
             raise ValueError("Product not found")
 
         if product.stock == 0:
+            logger.warning("Add item failed: product out of stock for product_id=%d", product_id)
             raise ValueError("Product out of stock")
 
         # Enforce max stock (Temu-style)
@@ -41,6 +48,7 @@ class AddItemToCartUseCase:
                 new_quantity = min(item.quantity + quantity, product.stock)
                 item.quantity = new_quantity
                 await self.cart_repo.save(cart)
+                logger.info("Updated existing cart item for user_id=%d, product_id=%d, new_quantity=%d", user_id, product_id, new_quantity)
                 return cart
 
         # ---------------------------------------------------------
@@ -50,8 +58,8 @@ class AddItemToCartUseCase:
             CartItem(
                 product_id=product.id,
                 name=product.name,
-                price=float(product.price),  # ⭐ FIX
-                quantity=int(quantity),  # ⭐ FIX
+                price=float(product.price),
+                quantity=int(quantity),
                 image_url=product.image_url
             )
         )
@@ -60,4 +68,5 @@ class AddItemToCartUseCase:
         # 5. Save cart
         # ---------------------------------------------------------
         await self.cart_repo.save(cart)
+        logger.info("Item added to cart for user_id=%d, product_id=%d, quantity=%d", user_id, product_id, quantity)
         return cart

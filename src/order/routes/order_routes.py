@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException
 from core.security.dependencies import auth_required
 from order.application.use_cases.place_order import PlaceOrderUseCase
@@ -16,6 +17,7 @@ from core.application.use_case_factories.order_factories import (
 )
 
 router = APIRouter(prefix="/orders", tags=["orders"])
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------
@@ -28,9 +30,12 @@ async def place_order(
     use_case: PlaceOrderUseCase = Depends(get_place_order_use_case)
 ):
     try:
+        logger.info("Place order request for user_id=%d", user.id)
         order = await use_case.execute(user.id, dto.shipping_address, dto.delivery_method)
+        logger.info("Order placed successfully with id=%d for user_id=%d", order.id, user.id)
         return OrderResponseDTO.from_domain(order)
     except Exception as e:
+        logger.error("Place order failed for user_id=%d: %s", user.id, str(e))
         raise HTTPException(400, str(e))
 
 
@@ -43,12 +48,14 @@ async def list_user_orders(
     use_case: ListUserOrdersUseCase = Depends(get_list_user_orders_use_case)
 ):
     try:
+        logger.info("Listing orders for user_id=%d", user.id)
         orders = await use_case.execute(user.id)
 
+        logger.info("Returning %d orders for user_id=%d", len(orders), user.id)
         return [OrderResponseDTO.from_domain(o) for o in orders]
     except Exception as e:
+        logger.error("List orders failed for user_id=%d: %s", user.id, str(e))
         raise HTTPException(400, str(e))
-
 
 
 # ---------------------------------------------------------
@@ -61,9 +68,12 @@ async def get_order_details(
     use_case: GetOrderDetailsUseCase = Depends(get_get_order_details_use_case)
 ):
     try:
+        logger.info("Fetching order details for user_id=%d, order_id=%d", user.id, order_id)
         order = await use_case.execute(user.id, order_id)
+        logger.info("Returning order details for order_id=%d", order_id)
         return OrderResponseDTO.from_domain(order)
     except Exception as e:
+        logger.error("Get order details failed for user_id=%d, order_id=%d: %s", user.id, order_id, str(e))
         raise HTTPException(400, str(e))
 
 
@@ -74,8 +84,8 @@ async def delete_order(
     use_case: DeleteOrderUseCase = Depends(get_delete_order_use_case)
 ):
     try:
+        logger.info("Delete order request for user_id=%d, order_id=%d", user.id, order_id)
         return await use_case.execute(user.id, order_id)
     except Exception as e:
+        logger.error("Delete order failed for user_id=%d, order_id=%d: %s", user.id, order_id, str(e))
         raise HTTPException(400, str(e))
-
-

@@ -1,5 +1,8 @@
+import logging
 from redis.asyncio import Redis
 from core.config.settings import settings
+
+logger = logging.getLogger(__name__)
 
 
 class RedisRateLimitService:
@@ -20,6 +23,7 @@ class RedisRateLimitService:
         requests = await self.redis.get(key)
 
         if requests is not None and int(requests) >= settings.GLOBAL_IP_LIMIT:
+            logger.warning("Rate limit exceeded for IP: %s", ip)
             return False
 
         requests = await self.redis.incr(key)
@@ -46,6 +50,7 @@ class RedisRateLimitService:
         requests = await self.redis.get(key)
 
         if requests is not None and int(requests) >= settings.GLOBAL_USER_LIMIT:
+            logger.warning("Rate limit exceeded for user_id: %s", user_id)
             return False
 
         requests = await self.redis.incr(key)
@@ -72,6 +77,7 @@ class RedisRateLimitService:
         attempts = await self.redis.get(key)
 
         if attempts is not None and int(attempts) >= settings.LOGIN_IP_LIMIT:
+            logger.warning("Login rate limit exceeded for IP: %s", ip)
             return False
 
         attempts = await self.redis.incr(key)
@@ -98,6 +104,7 @@ class RedisRateLimitService:
         attempts = await self.redis.get(key)
 
         if attempts is not None and int(attempts) >= settings.LOGIN_USER_LIMIT:
+            logger.warning("Login rate limit exceeded for email: %s", email)
             return False
 
         attempts = await self.redis.incr(key)

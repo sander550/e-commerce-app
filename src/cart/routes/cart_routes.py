@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException
 from core.security.dependencies import auth_required
 
@@ -24,6 +25,7 @@ from cart.application.dto.cart_dto import (
     UpdateQuantityDTO
 )
 router = APIRouter(prefix="/cart", tags=["Cart"])
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------
@@ -35,10 +37,13 @@ async def get_cart(
     use_case: GetCartUseCase = Depends(get_cart_use_case)
 ):
     try:
+        logger.info("Get cart request for user_id=%d", user.id)
         cart = await use_case.execute(user.id)
+        logger.info("Returning cart for user_id=%d with %d items", user.id, len(cart.items))
         return CartResponseDTO.from_domain(cart)
     except Exception as e:
 
+        logger.error("Get cart failed for user_id=%d: %s", user.id, str(e))
         raise HTTPException(400, str(e))
 
 
@@ -52,14 +57,17 @@ async def add_item(
     use_case: AddItemToCartUseCase = Depends(get_add_item_use_case)
 ):
     try:
+        logger.info("Add item request for user_id=%d, product_id=%d, quantity=%d", user.id, dto.product_id, dto.quantity)
         cart = await use_case.execute(
             user_id=user.id,
             product_id=dto.product_id,
             quantity=dto.quantity
         )
 
+        logger.info("Item added to cart for user_id=%d", user.id)
         return CartResponseDTO.from_domain(cart)
     except Exception as e:
+        logger.error("Add item failed for user_id=%d: %s", user.id, str(e))
         raise HTTPException(400, str(e))
 
 
@@ -73,9 +81,12 @@ async def remove_item(
     use_case: RemoveCartItemUseCase = Depends(get_remove_item_use_case)
 ):
     try:
+        logger.info("Remove item request for user_id=%d, product_id=%d", user.id, product_id)
         cart = await use_case.execute(user.id, product_id)
+        logger.info("Item removed from cart for user_id=%d", user.id)
         return CartResponseDTO.from_domain(cart)
     except Exception as e:
+        logger.error("Remove item failed for user_id=%d: %s", user.id, str(e))
         raise HTTPException(400, str(e))
 
 
@@ -90,13 +101,16 @@ async def update_item_quantity(
     use_case: UpdateCartItemQuantityUseCase = Depends(get_update_quantity_use_case)
 ):
     try:
+        logger.info("Update quantity request for user_id=%d, product_id=%d, quantity=%d", user.id, product_id, dto.quantity)
         cart = await use_case.execute(
             user_id=user.id,
             product_id=product_id,
             quantity=dto.quantity
         )
+        logger.info("Quantity updated for user_id=%d", user.id)
         return CartResponseDTO.from_domain(cart)
     except Exception as e:
+        logger.error("Update quantity failed for user_id=%d: %s", user.id, str(e))
         raise HTTPException(400, str(e))
 
 
@@ -109,9 +123,12 @@ async def clear_cart(
     use_case: ClearCartUseCase = Depends(get_clear_cart_use_case)
 ):
     try:
+        logger.info("Clear cart request for user_id=%d", user.id)
         await use_case.execute(user.id)
+        logger.info("Cart cleared for user_id=%d", user.id)
         return {"message": "Cart cleared"}
     except Exception as e:
+        logger.error("Clear cart failed for user_id=%d: %s", user.id, str(e))
         raise HTTPException(400, str(e))
 
 
@@ -124,7 +141,10 @@ async def get_cart_totals(
     use_case: CalculateCartTotalsUseCase = Depends(get_cart_totals_use_case)
 ):
     try:
+        logger.info("Get cart totals request for user_id=%d", user.id)
         totals = await use_case.execute(user.id)
+        logger.info("Returning cart totals for user_id=%d: subtotal=%.2f, total=%.2f", user.id, totals.subtotal, totals.total)
         return CartTotalsResponseDTO.from_domain(totals)
     except Exception as e:
+        logger.error("Get cart totals failed for user_id=%d: %s", user.id, str(e))
         raise HTTPException(400, str(e))

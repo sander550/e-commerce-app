@@ -1,9 +1,12 @@
+import logging
 from datetime import datetime, timedelta
 from order.domain.entities.order import Order, OrderItem
 from order.domain.interfaces.order_repo import IOrderRepository
 from cart.domain.interfaces.cart_repo import ICartRepository
 from catalog.domain.interfaces.product_repo import IProductRepository
 from core.config.settings import settings
+
+logger = logging.getLogger(__name__)
 
 
 class PlaceOrderUseCase:
@@ -26,8 +29,10 @@ class PlaceOrderUseCase:
         delivery_method: str
     ) -> Order:
 
+        logger.info("Placing order for user_id=%d", user_id)
         cart = await self.cart_repo.get_by_user_id(user_id)
         if not cart or not cart.items:
+            logger.warning("Place order failed: cart is empty for user_id=%d", user_id)
             raise ValueError("Cart is empty")
 
         # ---------------------------------------------------------
@@ -52,6 +57,7 @@ class PlaceOrderUseCase:
         await self.cart_repo.save(cart)
 
         if not cart.items:
+            logger.warning("Place order failed: no products available for user_id=%d", user_id)
             raise ValueError("No products are currently available")
 
         # ---------------------------------------------------------
@@ -93,9 +99,11 @@ class PlaceOrderUseCase:
             )
 
             if not reserved:
+                logger.warning("Insufficient stock for product_id=%d", item.product_id)
                 raise ValueError(
                     f"Not enough stock for product {item.product_id}"
                 )
 
         saved_order = await self.order_repo.save(order)
+        logger.info("Order placed successfully with id=%d for user_id=%d", saved_order.id, user_id)
         return saved_order

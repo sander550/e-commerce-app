@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException
 from admin.application.dto.admin_dto import (CreateProductDTO, UpdateProductDTO,
                                              CreateCategoryDTO, UpdateCategoryDTO,
@@ -28,6 +29,7 @@ from core.application.use_case_factories.admin_factories import (
 from core.security.dependencies import admin_required
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
+logger = logging.getLogger(__name__)
 
 # -------------------------
 # PRODUCT ROUTES
@@ -39,6 +41,7 @@ async def create_product(
     use_case: CreateProductUseCase = Depends(get_create_product_use_case),
 ):
     try:
+        logger.info("Create product request: name=%s", dto.name)
         return await use_case.execute(
             name=dto.name,
             description=dto.description,
@@ -48,8 +51,10 @@ async def create_product(
             image_url=dto.image_url
         )
     except ValueError as e:
+        logger.warning("Create product failed: %s", str(e))
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
+        logger.error("Create product failed: %s", str(e))
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -60,6 +65,7 @@ async def update_product(
     use_case: UpdateProductUseCase = Depends(get_update_product_use_case)
 ):
     try:
+        logger.info("Update product request for product_id=%d", product_id)
         return await use_case.execute(
             product_id=product_id,
             name=dto.name,
@@ -71,7 +77,11 @@ async def update_product(
             is_active=dto.is_active
         )
     except ValueError as e:
+        logger.warning("Update product failed for product_id=%d: %s", product_id, str(e))
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error("Update product failed for product_id=%d: %s", product_id, str(e))
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.delete("/product/{product_id}", dependencies=[Depends(admin_required)])
@@ -80,10 +90,15 @@ async def delete_product(
     use_case: DeleteProductUseCase = Depends(get_delete_product_use_case)
 ):
     try:
+        logger.info("Delete product request for product_id=%d", product_id)
         await use_case.execute(product_id)
         return {"status": "deleted"}
     except ValueError as e:
+        logger.warning("Delete product failed for product_id=%d: %s", product_id, str(e))
         raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        logger.error("Delete product failed for product_id=%d: %s", product_id, str(e))
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 # -------------------------
@@ -96,12 +111,17 @@ async def create_category(
     use_case: CreateCategoryUseCase = Depends(get_create_category_use_case)
 ):
     try:
+        logger.info("Create category request: name=%s", dto.name)
         return await use_case.execute(
             name=dto.name,
             parent_id=dto.parent_id
         )
     except ValueError as e:
+        logger.warning("Create category failed: %s", str(e))
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error("Create category failed: %s", str(e))
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.put("/category/{category_id}", dependencies=[Depends(admin_required)])
@@ -111,13 +131,18 @@ async def update_category(
     use_case: UpdateCategoryUseCase = Depends(get_update_category_use_case)
 ):
     try:
+        logger.info("Update category request for category_id=%d", category_id)
         return await use_case.execute(
             category_id=category_id,
             name=dto.name,
             parent_id=dto.parent_id
         )
     except ValueError as e:
+        logger.warning("Update category failed for category_id=%d: %s", category_id, str(e))
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error("Update category failed for category_id=%d: %s", category_id, str(e))
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.delete("/category/{category_id}", dependencies=[Depends(admin_required)])
@@ -126,10 +151,16 @@ async def delete_category(
     use_case: DeleteCategoryUseCase = Depends(get_delete_category_use_case)
 ):
     try:
+        logger.info("Delete category request for category_id=%d", category_id)
         await use_case.execute(category_id)
         return {"status": "deleted"}
     except ValueError as e:
+        logger.warning("Delete category failed for category_id=%d: %s", category_id, str(e))
         raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        logger.error("Delete category failed for category_id=%d: %s", category_id, str(e))
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 # -------------------------
 # ORDER ROUTES
@@ -143,6 +174,7 @@ async def update_order(
     use_case: UpdateOrderUseCase = Depends(get_update_order_use_case)
 ):
     try:
+        logger.info("Update order request for order_id=%d", order_id)
         return await use_case.execute(
             order_id=order_id,
             status=dto.status,
@@ -150,7 +182,11 @@ async def update_order(
             delivery_method=dto.delivery_method,
         )
     except ValueError as e:
+        logger.warning("Update order failed for order_id=%d: %s", order_id, str(e))
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error("Update order failed for order_id=%d: %s", order_id, str(e))
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.delete("/order/{order_id}", dependencies=[Depends(admin_required)])
@@ -159,7 +195,12 @@ async def delete_order(
     use_case: DeleteOrderUseCase = Depends(get_delete_order_use_case)
 ):
     try:
+        logger.info("Delete order request for order_id=%d", order_id)
         await use_case.execute(order_id)
         return {"status": "deleted"}
     except ValueError as e:
+        logger.warning("Delete order failed for order_id=%d: %s", order_id, str(e))
         raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        logger.error("Delete order failed for order_id=%d: %s", order_id, str(e))
+        raise HTTPException(status_code=500, detail=str(e))
