@@ -44,7 +44,6 @@ class PgVectorStore:
         logger.debug("Vector deleted for product_id=%d", id)
 
     async def search(self, embedding: list[float], limit: int = 10) -> list[int]:
-        logger.debug("Searching vectors with limit=%d", limit)
         async with self.session_factory() as session:
             stmt = (
                 select(ProductEmbeddingModel.product_id)
@@ -53,11 +52,9 @@ class PgVectorStore:
             )
             result = await session.execute(stmt)
             ids = [row[0] for row in result.all()]
-        logger.debug("Vector search returned %d results", len(ids))
         return ids
 
     async def search_l2(self, embedding: list[float], limit: int = 10) -> list[int]:
-        logger.debug("Searching vectors (L2) with limit=%d", limit)
         async with self.session_factory() as session:
             stmt = (
                 select(ProductEmbeddingModel.product_id)
@@ -66,11 +63,9 @@ class PgVectorStore:
             )
             result = await session.execute(stmt)
             ids = [row[0] for row in result.all()]
-        logger.debug("Vector search (L2) returned %d results", len(ids))
         return ids
 
     async def search_inner_product(self, embedding: list[float], limit: int = 10) -> list[int]:
-        logger.debug("Searching vectors (inner product) with limit=%d", limit)
         async with self.session_factory() as session:
             stmt = (
                 select(ProductEmbeddingModel.product_id)
@@ -79,5 +74,4 @@ class PgVectorStore:
             )
             result = await session.execute(stmt)
             ids = [row[0] for row in result.all()]
-        logger.debug("Vector search (inner product) returned %d results", len(ids))
         return ids
