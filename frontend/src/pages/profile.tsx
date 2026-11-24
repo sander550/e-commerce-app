@@ -15,6 +15,7 @@ export default function ProfilePage() {
   } = useAuth();
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [messageType, setMessageType] = useState<'success' | 'error' | null>(null);
   const [rateLimited, setRateLimited] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -44,6 +45,7 @@ export default function ProfilePage() {
       setErrorMsg(
         "Unable to log out properly. Please try again."
       );
+      setMessageType('error');
 
       setLoggingOut(false);
     }
@@ -154,82 +156,17 @@ export default function ProfilePage() {
   }
 
   if (errorMsg) {
-    return (
-      <div
-        style={{
-          minHeight: "100vh",
-          background: "linear-gradient(135deg, #050505, #0a0f1a)",
-          color: "#e8e8ff",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "24px",
-          fontFamily: "Inter, sans-serif",
-        }}
-      >
-        <div
-          style={{
-            width: "100%",
-            maxWidth: "520px",
-            background: "rgba(15,15,30,0.85)",
-            border: "1px solid rgba(255,80,80,0.3)",
-            borderRadius: "18px",
-            padding: "36px",
-            textAlign: "center",
-            boxShadow: "0 0 40px rgba(255,80,80,0.1)",
-          }}
-        >
-          <div
-            style={{
-              fontSize: "48px",
-              marginBottom: "16px",
-            }}
-          >
-            ⚠️
-          </div>
-
-          <h1
-            style={{
-              margin: "0 0 12px",
-              color: "#ff8a8a",
-              fontSize: "28px",
-            }}
-          >
-            Something went wrong
-          </h1>
-
-          <p
-            style={{
-              margin: "0 0 24px",
-              opacity: 0.8,
-              lineHeight: 1.6,
-            }}
-          >
-            {errorMsg}
-          </p>
-
-          <button
-            onClick={() => window.location.reload()}
-            style={{
-              padding: "11px 20px",
-              borderRadius: "12px",
-              border: "1px solid rgba(0,200,255,0.4)",
-              background: "rgba(0,200,255,0.2)",
-              color: "white",
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: "15px",
-            }}
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
+    // Show error as toast, but still render the main page
+    // The toast will be displayed inline
   }
 
   return (
     <div className="profile-wrapper">
+      {errorMsg && (
+        <div className={`toast ${messageType || 'error'}`}>
+          {errorMsg}
+        </div>
+      )}
       <style>{`
         .profile-wrapper {
           min-height: 100vh;
@@ -381,6 +318,45 @@ export default function ProfilePage() {
         .back-btn:hover {
           background: rgba(0,200,255,0.35);
           transform: scale(1.05);
+        }
+
+        .toast {
+          position: fixed;
+          z-index: 9999;
+          top: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 14px 24px;
+          border-radius: 12px;
+          font-weight: 700;
+          font-size: 15px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+          animation: toastIn 0.3s ease;
+          max-width: 90vw;
+          text-align: center;
+        }
+
+        .toast.success {
+          background: rgba(0, 50, 0, 0.95);
+          border: 1px solid #00aa00;
+          color: #88ff88;
+        }
+
+        .toast.error {
+          background: rgba(50, 0, 0, 0.95);
+          border: 1px solid #ff4444;
+          color: #ff8888;
+        }
+
+        @keyframes toastIn {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -10px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
         }
 
         @media (max-width: 600px) {

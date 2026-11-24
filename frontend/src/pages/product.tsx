@@ -40,6 +40,7 @@ export default function ProductPage() {
 
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [successMsg, setSuccessMsg] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | null>(null);
 
   const [pageError, setPageError] = useState<string | null>(null);
   const [rateLimited, setRateLimited] = useState(false);
@@ -61,6 +62,7 @@ export default function ProductPage() {
     setPageError(null);
     setErrorMsg("");
     setSuccessMsg("");
+    setMessageType(null);
   };
 
   const handleServerError = (status: number) => {
@@ -72,12 +74,14 @@ export default function ProductPage() {
 
     setErrorMsg("");
     setSuccessMsg("");
+    setMessageType(null);
   };
 
   const handleUnexpectedError = (message: string) => {
     setPageError(message);
     setErrorMsg("");
     setSuccessMsg("");
+    setMessageType(null);
   };
 
   // ---------------------------------------------------------
@@ -190,11 +194,13 @@ export default function ProductPage() {
 
     if (product.stock <= 0) {
       setErrorMsg("Out of stock");
+      setMessageType('error');
       return;
     }
 
     if (quantity > product.stock) {
       setErrorMsg("Cannot add more, out of stock");
+      setMessageType('error');
       return;
     }
 
@@ -204,6 +210,7 @@ export default function ProductPage() {
      */
     if (!user) {
       setErrorMsg("Please log in to add items to cart.");
+      setMessageType('error');
 
       setTimeout(() => {
         redirectToLogin();
@@ -255,10 +262,12 @@ export default function ProductPage() {
             `Failed to add to cart (${res.status})`
           )
         );
+        setMessageType('error');
         return;
       }
 
       setSuccessMsg(json?.message || "Added to cart!");
+      setMessageType('success');
 
       setAnimateAdd(true);
       setFloatBubble(true);
@@ -465,15 +474,6 @@ export default function ProductPage() {
             box-shadow: 0 0 40px rgba(0,200,255,0.15);
           }
 
-          .error-box {
-            background: rgba(255, 80, 80, 0.2);
-            border: 1px solid rgba(255, 80, 80, 0.4);
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            font-weight: 600;
-          }
-
           .back-btn {
             display: inline-block;
             padding: 10px 18px;
@@ -489,7 +489,7 @@ export default function ProductPage() {
         <div className="glass">
           <h2>Error</h2>
 
-          <div className="error-box">
+          <div className={`toast ${messageType || 'error'}`}>
             {errorMsg}
           </div>
 
@@ -820,22 +820,43 @@ export default function ProductPage() {
           }
         }
 
-        .error-box {
-          background: rgba(255, 80, 80, 0.2);
-          border: 1px solid rgba(255, 80, 80, 0.4);
-          padding: 12px;
-          border-radius: 10px;
-          margin-bottom: 20px;
-          font-weight: 600;
+        .toast {
+          position: fixed;
+          z-index: 9999;
+          top: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 14px 24px;
+          border-radius: 12px;
+          font-weight: 700;
+          font-size: 15px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+          animation: toastIn 0.3s ease;
+          max-width: 90vw;
+          text-align: center;
         }
 
-        .success-box {
-          background: rgba(80, 255, 120, 0.2);
-          border: 1px solid rgba(80, 255, 120, 0.4);
-          padding: 12px;
-          border-radius: 10px;
-          margin-bottom: 20px;
-          font-weight: 600;
+        .toast.success {
+          background: rgba(0, 50, 0, 0.95);
+          border: 1px solid #00aa00;
+          color: #88ff88;
+        }
+
+        .toast.error {
+          background: rgba(50, 0, 0, 0.95);
+          border: 1px solid #ff4444;
+          color: #ff8888;
+        }
+
+        @keyframes toastIn {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -10px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
         }
 
         @media (max-width: 700px) {
@@ -907,15 +928,9 @@ export default function ProductPage() {
       </div>
 
       <div className="glass">
-        {errorMsg && (
-          <div className="error-box">
-            {errorMsg}
-          </div>
-        )}
-
-        {successMsg && (
-          <div className="success-box">
-            {successMsg}
+        {(errorMsg || successMsg) && (
+          <div className={`toast ${messageType}`}>
+            {errorMsg || successMsg}
           </div>
         )}
 

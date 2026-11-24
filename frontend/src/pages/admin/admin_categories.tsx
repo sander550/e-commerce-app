@@ -11,6 +11,7 @@ export default function AdminCategoryPage() {
   } = useAuth();
 
   const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
 
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
 
@@ -182,10 +183,12 @@ export default function AdminCategoryPage() {
 
       if (!res.ok) {
         setErrorMsg(json?.detail || "Unknown error");
+        setSuccessMsg("");
         return;
       }
 
-      setErrorMsg("Category created!");
+      setSuccessMsg("Category created!");
+      setErrorMsg("");
 
       setCreateData({
         name: "",
@@ -257,10 +260,12 @@ export default function AdminCategoryPage() {
 
       if (!res.ok) {
         setErrorMsg(json?.detail || "Unknown error");
+        setSuccessMsg("");
         return;
       }
 
-      setErrorMsg("Category updated!");
+      setSuccessMsg("Category updated!");
+      setErrorMsg("");
 
       setUpdateData({
         category_id: "",
@@ -324,10 +329,12 @@ export default function AdminCategoryPage() {
 
       if (!res.ok) {
         setErrorMsg(json?.detail || "Unknown error");
+        setSuccessMsg("");
         return;
       }
 
-      setErrorMsg("Category deleted!");
+      setSuccessMsg("Category deleted!");
+      setErrorMsg("");
 
       setDeleteId("");
       setInvalidFields([]);
@@ -487,19 +494,55 @@ export default function AdminCategoryPage() {
           transform: scale(1.05);
         }
 
-        .error-box {
-          background: rgba(255,80,80,0.2);
-          border: 1px solid rgba(255,80,80,0.4);
-          padding: 12px;
-          border-radius: 10px;
-          margin-bottom: 20px;
-          font-weight: 600;
+        .toast {
+          position: fixed;
+          z-index: 9999;
+          top: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 14px 24px;
+          border-radius: 12px;
+          font-weight: 700;
+          font-size: 15px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+          animation: toastIn 0.3s ease;
+          max-width: 90vw;
+          text-align: center;
+        }
+
+        .toast.success {
+          background: rgba(0, 50, 0, 0.95);
+          border: 1px solid #00aa00;
+          color: #88ff88;
+        }
+
+        .toast.error {
+          background: rgba(50, 0, 0, 0.95);
+          border: 1px solid #ff4444;
+          color: #ff8888;
+        }
+
+        @keyframes toastIn {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -10px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
         }
       `}</style>
 
       {errorMsg && (
-        <div className="error-box">
+        <div className={`toast error`}>
           {errorMsg}
+        </div>
+      )}
+
+      {successMsg && (
+        <div className={`toast success`}>
+          {successMsg}
         </div>
       )}
 

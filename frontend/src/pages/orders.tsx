@@ -17,6 +17,10 @@ export default function OrdersPage() {
   const [rateLimited, setRateLimited] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
 
+  const [paypalLoading, setPaypalLoading] = useState<number | null>(null);
+  const [paypalError, setPaypalError] = useState<string | null>(null);
+  const [messageType, setMessageType] = useState<'success' | 'error' | null>(null);
+
   // ---------------------------------------------------------
   // HELPERS
   // ---------------------------------------------------------
@@ -51,6 +55,8 @@ export default function OrdersPage() {
     setError(null);
     setDetailsError(null);
     setPageError(null);
+    setPaypalError(null);
+    setMessageType(null);
   };
 
   const handleServerError = () => {
@@ -60,6 +66,8 @@ export default function OrdersPage() {
 
     setError(null);
     setDetailsError(null);
+    setPaypalError(null);
+    setMessageType(null);
   };
 
   const handleUnexpectedError = () => {
@@ -69,6 +77,8 @@ export default function OrdersPage() {
 
     setError(null);
     setDetailsError(null);
+    setPaypalError(null);
+    setMessageType(null);
   };
 
   // ---------------------------------------------------------
@@ -230,6 +240,80 @@ export default function OrdersPage() {
       console.error("Order details fetch error:", err);
 
       handleUnexpectedError();
+    }
+  };
+
+  const payWithPayPalForOrder = async (orderId: number, shippingAddress: string, deliveryMethod: string) => {
+    setPaypalLoading(orderId);
+    setPaypalError(null);
+    setError(null);
+    setDetailsError(null);
+    setMessageType(null);
+
+    try {
+      const payRes = await fetch(
+        "/api/payment/create",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            order_id: orderId,
+          }),
+        }
+      );
+
+      let payJson: any = {};
+
+      try {
+        payJson = await payRes.json();
+      } catch {
+        payJson = {};
+      }
+
+      if (!payRes.ok) {
+        if (payRes.status === 401) {
+          redirectToLogin();
+          return;
+        }
+
+        if (payRes.status === 429) {
+          handleRateLimit();
+          return;
+        }
+
+        if (payRes.status >= 500) {
+          handleServerError(
+            "Something went wrong while starting the payment. Please try again later."
+          );
+          return;
+        }
+
+        setPaypalError(
+          getErrorMessage(
+            payJson,
+            `Failed to start PayPal payment (${payRes.status}).`
+          )
+        );
+        setMessageType('error');
+        return;
+      }
+
+      if (!payJson.approval_url) {
+        setPaypalError(
+          "PayPal did not return a payment link. Please try again."
+        );
+        return;
+      }
+
+      window.location.href = payJson.approval_url;
+    } catch (err) {
+      console.error("PayPal payment failed:", err);
+      handleUnexpectedError();
+    } finally {
+      setPaypalLoading(null);
     }
   };
 
@@ -789,6 +873,45 @@ export default function OrdersPage() {
           font-weight: 600;
         }
 
+        .toast {
+          position: fixed;
+          z-index: 9999;
+          top: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 14px 24px;
+          border-radius: 12px;
+          font-weight: 700;
+          font-size: 15px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+          animation: toastIn 0.3s ease;
+          max-width: 90vw;
+          text-align: center;
+        }
+
+        .toast.success {
+          background: rgba(0, 50, 0, 0.95);
+          border: 1px solid #00aa00;
+          color: #88ff88;
+        }
+
+        .toast.error {
+          background: rgba(50, 0, 0, 0.95);
+          border: 1px solid #ff4444;
+          color: #ff8888;
+        }
+
+        @keyframes toastIn {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -10px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
+        }
+
         @keyframes fadeIn {
           from {
             opacity: 0;
@@ -828,15 +951,9 @@ export default function OrdersPage() {
           Your Orders
         </div>
 
-        {error && (
-          <div className="api-error">
-            ⚠️ {error}
-          </div>
-        )}
-
-        {detailsError && (
-          <div className="details-error">
-            ⚡ {detailsError}
+        {(error || detailsError) && (
+          <div className={`toast ${error ? 'error' : 'error'}`}>
+            {error || detailsError}
           </div>
         )}
 
@@ -892,7 +1009,14 @@ export default function OrdersPage() {
 
                   <div className="item">
                     <strong>Status:</strong>{" "}
-                    {order.details.status}
+                    <span style={{
+                      color: order.details.status === 'pending' ? '#ffd166' :
+                             order.details.status === 'paid' ? '#aaffaa' :
+                             order.details.status === 'shipped' ? '#7feaff' :
+                             '#ff9b9b'
+                    }}>
+                      {order.details.status}
+                    </span>
                   </div>
 
                   <div className="item">
@@ -934,6 +1058,41 @@ export default function OrdersPage() {
                     <strong>Created:</strong>{" "}
                     {order.details.created_at}
                   </div>
+
+                  {order.details.status === 'pending' && (
+                    <div style={{ marginTop: "20px" }}>
+                      <button
+                        className="btn"
+                        onClick={() => payWithPayPalForOrder(
+                          order.id,
+                          order.details.shipping_address,
+                          order.details.delivery_method
+                        )}
+                        disabled={paypalLoading === order.id}
+                        style={{
+                          background: paypalLoading === order.id
+                            ? 'rgba(255,180,0,0.3)'
+                            : 'rgba(0,200,255,0.25)',
+                          border: '1px solid rgba(0,200,255,0.4)',
+                          width: '100%',
+                          padding: '14px',
+                          fontSize: '16px',
+                          fontWeight: 600
+                        }}
+                      >
+                        {paypalLoading === order.id ? (
+                          'Redirecting to PayPal...'
+                        ) : (
+                          'Pay with PayPal'
+                        )}
+                      </button>
+                      {paypalError && (
+                        <div className="api-error" style={{ marginTop: "12px" }}>
+                          {paypalError}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div
                     className="section-title"

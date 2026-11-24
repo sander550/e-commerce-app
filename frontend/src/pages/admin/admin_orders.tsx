@@ -15,6 +15,7 @@ export default function AdminOrderPage() {
   const { user, loading: authLoading } = useAuth();
 
   const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
 
   const [updateData, setUpdateData] = useState({
@@ -172,10 +173,12 @@ export default function AdminOrderPage() {
         setErrorMsg(
           getErrorMessage(json, "Failed to update order.")
         );
+        setSuccessMsg("");
         return;
       }
 
-      setErrorMsg("Order updated!");
+      setSuccessMsg("Order updated!");
+      setErrorMsg("");
       setInvalidFields([]);
     } catch (err: any) {
       console.error("Update order error:", err);
@@ -243,10 +246,12 @@ export default function AdminOrderPage() {
         setErrorMsg(
           getErrorMessage(json, "Failed to delete order.")
         );
+        setSuccessMsg("");
         return;
       }
 
-      setErrorMsg("Order deleted!");
+      setSuccessMsg("Order deleted!");
+      setErrorMsg("");
       setInvalidFields([]);
       setDeleteId("");
     } catch (err: any) {
@@ -428,17 +433,49 @@ export default function AdminOrderPage() {
           transform: scale(1.05);
         }
 
-        .error-box {
-          background: rgba(255,80,80,0.2);
-          border: 1px solid rgba(255,80,80,0.4);
-          padding: 12px;
-          border-radius: 10px;
-          margin-bottom: 20px;
-          font-weight: 600;
+        .toast {
+          position: fixed;
+          z-index: 9999;
+          top: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 14px 24px;
+          border-radius: 12px;
+          font-weight: 700;
+          font-size: 15px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+          animation: toastIn 0.3s ease;
+          max-width: 90vw;
+          text-align: center;
+        }
+
+        .toast.success {
+          background: rgba(0, 50, 0, 0.95);
+          border: 1px solid #00aa00;
+          color: #88ff88;
+        }
+
+        .toast.error {
+          background: rgba(50, 0, 0, 0.95);
+          border: 1px solid #ff4444;
+          color: #ff8888;
+        }
+
+        @keyframes toastIn {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -10px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
         }
       `}</style>
 
-      {errorMsg && <div className="error-box">{errorMsg}</div>}
+      {errorMsg && <div className={`toast error`}>{errorMsg}</div>}
+
+      {successMsg && <div className={`toast success`}>{successMsg}</div>}
 
       {/* UPDATE ORDER */}
       <div className="glass">

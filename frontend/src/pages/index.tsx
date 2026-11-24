@@ -20,6 +20,7 @@ export default function Index() {
   const [searchActive, setSearchActive] = useState(false);
 
   const [cartMessage, setCartMessage] = useState<string | null>(null);
+  const [messageType, setMessageType] = useState<'success' | 'error' | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [rateLimited, setRateLimited] = useState(false);
@@ -209,6 +210,12 @@ export default function Index() {
   async function addToCart(productId: number) {
     if (!loggedIn) {
       setCartMessage("Please log in to add items to cart.");
+      setMessageType('error');
+
+      setTimeout(() => {
+        setCartMessage(null);
+        setMessageType(null);
+      }, 2000);
 
       setTimeout(() => {
         navigate("/login", {
@@ -260,18 +267,24 @@ export default function Index() {
             `Failed to add to cart (${res.status})`
           )
         );
+        setMessageType('error');
 
-        setTimeout(() => setCartMessage(null), 2000);
+        setTimeout(() => {
+          setCartMessage(null);
+          setMessageType(null);
+        }, 3000);
         return;
       }
 
-      setCartMessage(
-        getErrorMessage(json, "Added to cart!")
-      );
+      setCartMessage("✓ Added to cart!");
+      setMessageType('success');
 
       setError(null);
 
-      setTimeout(() => setCartMessage(null), 1500);
+      setTimeout(() => {
+        setCartMessage(null);
+        setMessageType(null);
+      }, 2000);
     } catch (err) {
       console.error("Add to cart failed:", err);
 
@@ -816,11 +829,43 @@ export default function Index() {
           box-shadow: none;
         }
 
-        .cart-message {
-          margin-top: 10px;
-          color: #7feaff;
-          font-weight: 600;
+        .toast {
+          position: fixed;
+          z-index: 9999;
+          top: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 14px 24px;
+          border-radius: 12px;
+          font-weight: 700;
+          font-size: 15px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+          animation: toastIn 0.3s ease;
+          max-width: 90vw;
           text-align: center;
+        }
+
+        .toast.success {
+          background: rgba(0, 50, 0, 0.95);
+          border: 1px solid #00aa00;
+          color: #88ff88;
+        }
+
+        .toast.error {
+          background: rgba(50, 0, 0, 0.95);
+          border: 1px solid #ff4444;
+          color: #ff8888;
+        }
+
+        @keyframes toastIn {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -10px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
         }
 
         .clear-search {
@@ -916,7 +961,7 @@ export default function Index() {
 
       {/* CART MESSAGE */}
       {cartMessage && (
-        <div className="cart-message">
+        <div className={`toast ${messageType}`}>
           {cartMessage}
         </div>
       )}

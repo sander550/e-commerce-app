@@ -36,6 +36,7 @@ export default function CategoryPage() {
 
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [cartMessage, setCartMessage] = useState<string | null>(null);
+  const [cartMessageType, setCartMessageType] = useState<'success' | 'error' | null>(null);
 
   const [pageError, setPageError] = useState<string | null>(null);
   const [rateLimited, setRateLimited] = useState(false);
@@ -241,9 +242,11 @@ export default function CategoryPage() {
   ) {
     if (stock <= 0) {
       setCartMessage("Out of stock");
+      setCartMessageType('error');
 
       setTimeout(() => {
         setCartMessage(null);
+        setCartMessageType(null);
       }, 1500);
 
       return;
@@ -256,6 +259,12 @@ export default function CategoryPage() {
       setCartMessage(
         "Please log in to add items to cart."
       );
+      setCartMessageType('error');
+
+      setTimeout(() => {
+        setCartMessage(null);
+        setCartMessageType(null);
+      }, 1500);
 
       setTimeout(() => {
         redirectToLogin();
@@ -310,18 +319,22 @@ export default function CategoryPage() {
             "Failed to add to cart."
           )
         );
+        setCartMessageType('error');
 
         setTimeout(() => {
           setCartMessage(null);
+          setCartMessageType(null);
         }, 1500);
 
         return;
       }
 
       setCartMessage("✓ Added to cart!");
+      setCartMessageType('success');
 
       setTimeout(() => {
         setCartMessage(null);
+        setCartMessageType(null);
       }, 1500);
     } catch (err) {
       console.error("Add to cart failed:", err);
@@ -992,29 +1005,39 @@ export default function CategoryPage() {
           box-shadow: none;
         }
 
-        .cart-message {
+        .toast {
           position: fixed;
-          z-index: 20;
-          top: 25px;
+          z-index: 9999;
+          top: 24px;
           left: 50%;
           transform: translateX(-50%);
-          padding: 12px 20px;
-          border-radius: 14px;
-          background: rgba(8,15,25,0.92);
-          border: 1px solid rgba(0,200,255,0.35);
-          color: #7feaff;
+          padding: 14px 24px;
+          border-radius: 12px;
           font-weight: 700;
-          box-shadow: 0 10px 35px rgba(0,0,0,0.35);
-          backdrop-filter: none;
-          animation: messageIn 0.3s ease;
+          font-size: 15px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+          animation: toastIn 0.3s ease;
+          max-width: 90vw;
+          text-align: center;
         }
 
-        @keyframes messageIn {
+        .toast.success {
+          background: rgba(0, 50, 0, 0.95);
+          border: 1px solid #00aa00;
+          color: #88ff88;
+        }
+
+        .toast.error {
+          background: rgba(50, 0, 0, 0.95);
+          border: 1px solid #ff4444;
+          color: #ff8888;
+        }
+
+        @keyframes toastIn {
           from {
             opacity: 0;
             transform: translate(-50%, -10px);
           }
-
           to {
             opacity: 1;
             transform: translate(-50%, 0);
@@ -1134,7 +1157,7 @@ export default function CategoryPage() {
       </div>
 
       {cartMessage && (
-        <div className="cart-message">
+        <div className={`toast ${cartMessageType}`}>
           {cartMessage}
         </div>
       )}

@@ -34,6 +34,7 @@ export default function CartPage() {
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [messageType, setMessageType] = useState<'success' | 'error' | null>(null);
 
   const [rateLimited, setRateLimited] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
@@ -86,6 +87,7 @@ export default function CartPage() {
     setPageError(null);
     setError(null);
     setSuccess(null);
+    setMessageType(null);
     setLoading(false);
   };
 
@@ -104,6 +106,7 @@ export default function CartPage() {
     setRateLimited(false);
     setError(null);
     setSuccess(null);
+    setMessageType(null);
     setLoading(false);
   };
 
@@ -121,6 +124,7 @@ export default function CartPage() {
     setRateLimited(false);
     setError(null);
     setSuccess(null);
+    setMessageType(null);
     setLoading(false);
   };
 
@@ -400,6 +404,7 @@ export default function CartPage() {
 
     setError(null);
     setSuccess(null);
+    setMessageType(null);
 
     try {
       const res = await fetch(
@@ -446,6 +451,7 @@ export default function CartPage() {
             `Failed to update quantity (${res.status}).`
           )
         );
+        setMessageType('error');
 
         return;
       }
@@ -464,6 +470,7 @@ export default function CartPage() {
 
       if (totalsLoaded && mountedRef.current) {
         setSuccess("Quantity updated!");
+        setMessageType('success');
       }
     } catch (err) {
       if (redirectingRef.current) {
@@ -486,6 +493,7 @@ export default function CartPage() {
 
     setError(null);
     setSuccess(null);
+    setMessageType(null);
 
     try {
       const res = await fetch(
@@ -528,6 +536,7 @@ export default function CartPage() {
             `Failed to remove item (${res.status}).`
           )
         );
+        setMessageType('error');
 
         return;
       }
@@ -546,6 +555,7 @@ export default function CartPage() {
 
       if (totalsLoaded && mountedRef.current) {
         setSuccess("Item removed!");
+        setMessageType('success');
       }
     } catch (err) {
       if (redirectingRef.current) {
@@ -568,6 +578,7 @@ export default function CartPage() {
 
     setError(null);
     setSuccess(null);
+    setMessageType(null);
 
     try {
       const res = await fetch("/api/cart/clear", {
@@ -607,6 +618,7 @@ export default function CartPage() {
             `Failed to clear cart (${res.status}).`
           )
         );
+        setMessageType('error');
 
         return;
       }
@@ -624,6 +636,7 @@ export default function CartPage() {
       });
 
       setSuccess("Cart cleared!");
+      setMessageType('success');
     } catch (err) {
       if (redirectingRef.current) {
         return;
@@ -645,6 +658,7 @@ export default function CartPage() {
 
     setError(null);
     setSuccess(null);
+    setMessageType(null);
 
     setHighlightErrors(true);
 
@@ -657,6 +671,7 @@ export default function CartPage() {
 
     if (missing) {
       setError("Please fill in all shipping fields.");
+      setMessageType('error');
       return;
     }
 
@@ -708,6 +723,7 @@ export default function CartPage() {
             `Failed to create order (${orderRes.status}).`
           )
         );
+        setMessageType('error');
 
         return;
       }
@@ -767,6 +783,7 @@ export default function CartPage() {
             `Failed to start PayPal payment (${payRes.status}).`
           )
         );
+        setMessageType('error');
 
         return;
       }
@@ -775,6 +792,7 @@ export default function CartPage() {
         setError(
           "PayPal did not return a payment link. Please try again."
         );
+        setMessageType('error');
         return;
       }
 
@@ -1169,22 +1187,43 @@ export default function CartPage() {
           background: rgba(255,80,80,0.25);
         }
 
-        .error-box {
-          background: #330000;
-          color: #ffaaaa;
-          padding: 12px;
-          border-radius: 10px;
-          margin-bottom: 20px;
-          font-weight: 600;
+        .toast {
+          position: fixed;
+          z-index: 9999;
+          top: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 14px 24px;
+          border-radius: 12px;
+          font-weight: 700;
+          font-size: 15px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+          animation: toastIn 0.3s ease;
+          max-width: 90vw;
+          text-align: center;
         }
 
-        .success-box {
-          background: #003300;
-          color: #aaffaa;
-          padding: 12px;
-          border-radius: 10px;
-          margin-bottom: 20px;
-          font-weight: 600;
+        .toast.success {
+          background: rgba(0, 50, 0, 0.95);
+          border: 1px solid #00aa00;
+          color: #88ff88;
+        }
+
+        .toast.error {
+          background: rgba(50, 0, 0, 0.95);
+          border: 1px solid #ff4444;
+          color: #ff8888;
+        }
+
+        @keyframes toastIn {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -10px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
         }
 
         .nav-btn {
@@ -1215,15 +1254,9 @@ export default function CartPage() {
         ← Back
       </Link>
 
-      {error && (
-        <div className="error-box">
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div className="success-box">
-          {success}
+      {(error || success) && (
+        <div className={`toast ${messageType}`}>
+          {error || success}
         </div>
       )}
 
