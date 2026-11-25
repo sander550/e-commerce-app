@@ -5,7 +5,7 @@ A full-stack e-commerce application built with **Domain-Driven Design (DDD)**, h
 ## ✨ Features
 
 - 🛍️ Complete shopping experience with products, categories, carts and orders
-- 🔍 Hybrid search combining PostgreSQL keyword search and ChromaDB semantic search
+- 🔍 Hybrid search combining PostgreSQL keyword search and pgvector semantic search
 - 💳 PayPal Sandbox payment integration
 - 🔄 Event-Driven Architecture (EDA) for post-payment processing
 - 🔐 Authentication and session management
@@ -47,7 +47,7 @@ src/
 
 - **Domain:** Core business logic, entities, rules, services and repository interfaces.
 - **Application:** Use cases coordinating operations such as registration, authentication, cart operations, orders and payments.
-- **Infrastructure:** External technologies including PostgreSQL, SQLAlchemy, Redis, ChromaDB and email services.
+- **Infrastructure:** External technologies including PostgreSQL, SQLAlchemy, Redis, pgvector and email services.
 - **Presentation:** FastAPI routes connecting HTTP requests to application use cases.
 
 ### Atomic Database Transactions
@@ -136,7 +136,7 @@ The application combines traditional keyword search with semantic vector search.
                   │
           ┌───────┴───────┐
           ▼               ▼
-     PostgreSQL        ChromaDB
+     PostgreSQL        pgvector
     Keyword Search    Semantic Search
           │               │
           └───────┬───────┘
@@ -444,7 +444,7 @@ Docker Compose builds and starts the application services:
 - PostgreSQL
 - Redis
 - Background email worker
-- ChromaDB
+- pgvector
 - Ollama
 
 ### 5. Access the application
@@ -526,7 +526,7 @@ e-commerce-app/
 │   └── tests/
 ├── frontend/
 ├── alembic/
-├── chroma_data/
+├── pgvector_data/
 ├── docker-compose.yml
 ├── docker-compose.local.yml
 ├── Dockerfile
@@ -566,7 +566,7 @@ The production environment should use its own secure environment variables rathe
 - SQLAlchemy
 - PostgreSQL
 - Redis
-- ChromaDB
+- pgvector
 - Pytest
 - GitHub Actions
 
@@ -619,7 +619,7 @@ React Frontend
  Infrastructure
       ├── PostgreSQL
       ├── Redis
-      ├── ChromaDB
+      ├── pgvector
       ├── Ollama
       └── Background Email Worker
 ```
