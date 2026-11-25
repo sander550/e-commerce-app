@@ -47,6 +47,11 @@ export default function ProfilePage() {
       );
       setMessageType('error');
 
+      setTimeout(() => {
+        setErrorMsg(null);
+        setMessageType(null);
+      }, 3000);
+
       setLoggingOut(false);
     }
   }

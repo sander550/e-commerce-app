@@ -185,11 +185,17 @@ export default function AdminProductPage() {
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const validation = validateCreate();
 
     if (validation) {
       setErrorMsg(validation);
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
       return;
     }
 
@@ -227,11 +233,19 @@ export default function AdminProductPage() {
           getErrorMessage(json, "Failed to create product.")
         );
         setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
       setSuccessMsg("Product created!");
       setErrorMsg("");
+
+      setTimeout(() => {
+        setSuccessMsg("");
+      }, 3000);
 
       setCreateData({
         name: "",
@@ -249,6 +263,11 @@ export default function AdminProductPage() {
       setErrorMsg(
         err?.message || "Unable to connect to the server."
       );
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
     }
   }
 
@@ -258,11 +277,17 @@ export default function AdminProductPage() {
   async function handleUpdate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const validation = validateUpdate();
 
     if (validation) {
       setErrorMsg(validation);
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
       return;
     }
 
@@ -313,11 +338,19 @@ export default function AdminProductPage() {
           getErrorMessage(json, "Failed to update product.")
         );
         setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
       setSuccessMsg("Product updated!");
       setErrorMsg("");
+
+      setTimeout(() => {
+        setSuccessMsg("");
+      }, 3000);
       setInvalidFields([]);
     } catch (err: any) {
       console.error("Update product error:", err);
@@ -325,6 +358,11 @@ export default function AdminProductPage() {
       setErrorMsg(
         err?.message || "Unable to connect to the server."
       );
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
     }
   }
 
@@ -334,11 +372,17 @@ export default function AdminProductPage() {
   async function handleDelete(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const validation = validateDelete();
 
     if (validation) {
       setErrorMsg(validation);
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
       return;
     }
 
@@ -368,6 +412,10 @@ export default function AdminProductPage() {
           getErrorMessage(json, "Failed to delete product.")
         );
         setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
@@ -375,12 +423,21 @@ export default function AdminProductPage() {
       setErrorMsg("");
       setDeleteId("");
       setInvalidFields([]);
+
+      setTimeout(() => {
+        setSuccessMsg("");
+      }, 3000);
     } catch (err: any) {
       console.error("Delete product error:", err);
 
       setErrorMsg(
         err?.message || "Unable to connect to the server."
       );
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
     }
   }
 

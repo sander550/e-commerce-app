@@ -135,11 +135,17 @@ export default function AdminCategoryPage() {
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const validation = validateCreate();
 
     if (validation) {
       setErrorMsg(validation);
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
       return;
     }
 
@@ -178,17 +184,30 @@ export default function AdminCategoryPage() {
         setErrorMsg(
           json?.detail || "You do not have permission to perform this action."
         );
+        setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
       if (!res.ok) {
         setErrorMsg(json?.detail || "Unknown error");
         setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
       setSuccessMsg("Category created!");
       setErrorMsg("");
+
+      setTimeout(() => {
+        setSuccessMsg("");
+      }, 3000);
 
       setCreateData({
         name: "",
@@ -200,6 +219,11 @@ export default function AdminCategoryPage() {
       setErrorMsg(
         err?.message || "Failed to create category."
       );
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
     }
   }
 
@@ -209,11 +233,17 @@ export default function AdminCategoryPage() {
   async function handleUpdate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const validation = validateUpdate();
 
     if (validation) {
       setErrorMsg(validation);
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
       return;
     }
 
@@ -255,17 +285,30 @@ export default function AdminCategoryPage() {
         setErrorMsg(
           json?.detail || "You do not have permission to perform this action."
         );
+        setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
       if (!res.ok) {
         setErrorMsg(json?.detail || "Unknown error");
         setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
       setSuccessMsg("Category updated!");
       setErrorMsg("");
+
+      setTimeout(() => {
+        setSuccessMsg("");
+      }, 3000);
 
       setUpdateData({
         category_id: "",
@@ -278,6 +321,11 @@ export default function AdminCategoryPage() {
       setErrorMsg(
         err?.message || "Failed to update category."
       );
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
     }
   }
 
@@ -287,11 +335,17 @@ export default function AdminCategoryPage() {
   async function handleDelete(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const validation = validateDelete();
 
     if (validation) {
       setErrorMsg(validation);
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
       return;
     }
 
@@ -324,12 +378,21 @@ export default function AdminCategoryPage() {
         setErrorMsg(
           json?.detail || "You do not have permission to perform this action."
         );
+        setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
       if (!res.ok) {
         setErrorMsg(json?.detail || "Unknown error");
         setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
@@ -338,10 +401,19 @@ export default function AdminCategoryPage() {
 
       setDeleteId("");
       setInvalidFields([]);
+
+      setTimeout(() => {
+        setSuccessMsg("");
+      }, 3000);
     } catch (err: any) {
       setErrorMsg(
         err?.message || "Failed to delete category."
       );
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
     }
   }
 

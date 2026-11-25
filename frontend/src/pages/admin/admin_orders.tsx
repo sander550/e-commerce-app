@@ -100,11 +100,17 @@ export default function AdminOrderPage() {
   async function handleUpdate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const validation = validateUpdate();
 
     if (validation) {
       setErrorMsg(validation);
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
       return;
     }
 
@@ -174,17 +180,30 @@ export default function AdminOrderPage() {
           getErrorMessage(json, "Failed to update order.")
         );
         setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
       setSuccessMsg("Order updated!");
       setErrorMsg("");
       setInvalidFields([]);
+
+      setTimeout(() => {
+        setSuccessMsg("");
+      }, 3000);
     } catch (err: any) {
       console.error("Update order error:", err);
       setErrorMsg(
         err?.message || "Unable to connect to the server."
       );
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
     }
   }
 
@@ -194,11 +213,17 @@ export default function AdminOrderPage() {
   async function handleDelete(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const validation = validateDelete();
 
     if (validation) {
       setErrorMsg(validation);
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
       return;
     }
 
@@ -229,6 +254,11 @@ export default function AdminOrderPage() {
 
       if (res.status === 403) {
         setErrorMsg("You do not have permission to delete orders.");
+        setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
@@ -239,6 +269,11 @@ export default function AdminOrderPage() {
             "Too many requests. Please wait a moment and try again."
           )
         );
+        setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3000);
         return;
       }
 
@@ -247,6 +282,10 @@ export default function AdminOrderPage() {
           getErrorMessage(json, "Failed to delete order.")
         );
         setSuccessMsg("");
+
+        setTimeout(() => {
+          setErrorMsg("");
+        }, 3003);
         return;
       }
 
@@ -254,11 +293,20 @@ export default function AdminOrderPage() {
       setErrorMsg("");
       setInvalidFields([]);
       setDeleteId("");
+
+      setTimeout(() => {
+        setSuccessMsg("");
+      }, 3000);
     } catch (err: any) {
       console.error("Delete order error:", err);
       setErrorMsg(
         err?.message || "Unable to connect to the server."
       );
+      setSuccessMsg("");
+
+      setTimeout(() => {
+        setErrorMsg("");
+      }, 3000);
     }
   }
 

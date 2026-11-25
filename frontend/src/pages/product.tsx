@@ -195,12 +195,22 @@ export default function ProductPage() {
     if (product.stock <= 0) {
       setErrorMsg("Out of stock");
       setMessageType('error');
+
+      setTimeout(() => {
+        setErrorMsg("");
+        setMessageType(null);
+      }, 3000);
       return;
     }
 
     if (quantity > product.stock) {
       setErrorMsg("Cannot add more, out of stock");
       setMessageType('error');
+
+      setTimeout(() => {
+        setErrorMsg("");
+        setMessageType(null);
+      }, 3000);
       return;
     }
 
@@ -215,6 +225,11 @@ export default function ProductPage() {
       setTimeout(() => {
         redirectToLogin();
       }, 1000);
+
+      setTimeout(() => {
+        setErrorMsg("");
+        setMessageType(null);
+      }, 3000);
 
       return;
     }
@@ -263,6 +278,11 @@ export default function ProductPage() {
           )
         );
         setMessageType('error');
+
+        setTimeout(() => {
+          setErrorMsg("");
+          setMessageType(null);
+        }, 3000);
         return;
       }
 
@@ -279,6 +299,11 @@ export default function ProductPage() {
       setTimeout(() => {
         setFloatBubble(false);
       }, 700);
+
+      setTimeout(() => {
+        setSuccessMsg("");
+        setMessageType(null);
+      }, 3000);
     } catch (err) {
       console.error("Add to cart fetch error:", err);
 

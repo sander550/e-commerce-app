@@ -19,7 +19,6 @@ export default function OrdersPage() {
 
   const [paypalLoading, setPaypalLoading] = useState<number | null>(null);
   const [paypalError, setPaypalError] = useState<string | null>(null);
-  const [messageType, setMessageType] = useState<'success' | 'error' | null>(null);
 
   // ---------------------------------------------------------
   // HELPERS
@@ -56,7 +55,6 @@ export default function OrdersPage() {
     setDetailsError(null);
     setPageError(null);
     setPaypalError(null);
-    setMessageType(null);
   };
 
   const handleServerError = () => {
@@ -67,7 +65,6 @@ export default function OrdersPage() {
     setError(null);
     setDetailsError(null);
     setPaypalError(null);
-    setMessageType(null);
   };
 
   const handleUnexpectedError = () => {
@@ -78,7 +75,6 @@ export default function OrdersPage() {
     setError(null);
     setDetailsError(null);
     setPaypalError(null);
-    setMessageType(null);
   };
 
   // ---------------------------------------------------------
@@ -138,6 +134,10 @@ export default function OrdersPage() {
           )
         );
 
+        setTimeout(() => {
+          setError(null);
+        }, 3000);
+
         return false;
       }
 
@@ -194,6 +194,10 @@ export default function OrdersPage() {
 
         if (res.status === 404) {
           setDetailsError("This order could not be found.");
+
+          setTimeout(() => {
+            setDetailsError(null);
+          }, 3000);
           return;
         }
 
@@ -217,6 +221,9 @@ export default function OrdersPage() {
           )
         );
 
+        setTimeout(() => {
+          setDetailsError(null);
+        }, 3000);
         return;
       }
 
@@ -243,12 +250,11 @@ export default function OrdersPage() {
     }
   };
 
-  const payWithPayPalForOrder = async (orderId: number, shippingAddress: string, deliveryMethod: string) => {
+  const payWithPayPalForOrder = async (orderId: number) => {
     setPaypalLoading(orderId);
     setPaypalError(null);
     setError(null);
     setDetailsError(null);
-    setMessageType(null);
 
     try {
       const payRes = await fetch(
@@ -285,9 +291,7 @@ export default function OrdersPage() {
         }
 
         if (payRes.status >= 500) {
-          handleServerError(
-            "Something went wrong while starting the payment. Please try again later."
-          );
+          handleServerError();
           return;
         }
 
@@ -297,7 +301,10 @@ export default function OrdersPage() {
             `Failed to start PayPal payment (${payRes.status}).`
           )
         );
-        setMessageType('error');
+
+        setTimeout(() => {
+          setPaypalError(null);
+        }, 3000);
         return;
       }
 
@@ -305,6 +312,10 @@ export default function OrdersPage() {
         setPaypalError(
           "PayPal did not return a payment link. Please try again."
         );
+
+        setTimeout(() => {
+          setPaypalError(null);
+        }, 3000);
         return;
       }
 
@@ -1063,11 +1074,7 @@ export default function OrdersPage() {
                     <div style={{ marginTop: "20px" }}>
                       <button
                         className="btn"
-                        onClick={() => payWithPayPalForOrder(
-                          order.id,
-                          order.details.shipping_address,
-                          order.details.delivery_method
-                        )}
+                        onClick={() => payWithPayPalForOrder(order.id)}
                         disabled={paypalLoading === order.id}
                         style={{
                           background: paypalLoading === order.id

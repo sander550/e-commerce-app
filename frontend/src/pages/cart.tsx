@@ -453,6 +453,10 @@ export default function CartPage() {
         );
         setMessageType('error');
 
+        setTimeout(() => {
+          setError(null);
+          setMessageType(null);
+        }, 3000);
         return;
       }
 
@@ -471,6 +475,11 @@ export default function CartPage() {
       if (totalsLoaded && mountedRef.current) {
         setSuccess("Quantity updated!");
         setMessageType('success');
+
+        setTimeout(() => {
+          setSuccess(null);
+          setMessageType(null);
+        }, 3000);
       }
     } catch (err) {
       if (redirectingRef.current) {
@@ -538,6 +547,10 @@ export default function CartPage() {
         );
         setMessageType('error');
 
+        setTimeout(() => {
+          setError(null);
+          setMessageType(null);
+        }, 3000);
         return;
       }
 
@@ -550,6 +563,14 @@ export default function CartPage() {
           ? json
           : { items: [] }
       );
+
+      setSuccess("Item removed!");
+      setMessageType('success');
+
+      setTimeout(() => {
+        setSuccess(null);
+        setMessageType(null);
+      }, 3000);
 
       const totalsLoaded = await fetchTotals();
 
@@ -620,6 +641,10 @@ export default function CartPage() {
         );
         setMessageType('error');
 
+        setTimeout(() => {
+          setError(null);
+          setMessageType(null);
+        }, 3000);
         return;
       }
 
@@ -637,6 +662,11 @@ export default function CartPage() {
 
       setSuccess("Cart cleared!");
       setMessageType('success');
+
+      setTimeout(() => {
+        setSuccess(null);
+        setMessageType(null);
+      }, 3000);
     } catch (err) {
       if (redirectingRef.current) {
         return;
@@ -672,6 +702,11 @@ export default function CartPage() {
     if (missing) {
       setError("Please fill in all shipping fields.");
       setMessageType('error');
+
+      setTimeout(() => {
+        setError(null);
+        setMessageType(null);
+      }, 3000);
       return;
     }
 
@@ -725,6 +760,10 @@ export default function CartPage() {
         );
         setMessageType('error');
 
+        setTimeout(() => {
+          setError(null);
+          setMessageType(null);
+        }, 3000);
         return;
       }
 
@@ -785,6 +824,10 @@ export default function CartPage() {
         );
         setMessageType('error');
 
+        setTimeout(() => {
+          setError(null);
+          setMessageType(null);
+        }, 3000);
         return;
       }
 
@@ -793,6 +836,11 @@ export default function CartPage() {
           "PayPal did not return a payment link. Please try again."
         );
         setMessageType('error');
+
+        setTimeout(() => {
+          setError(null);
+          setMessageType(null);
+        }, 3000);
         return;
       }
 
