@@ -41,8 +41,8 @@ services:
     environment:
       OLLAMA_HOST: http://ollama:11434
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      VECTOR_DIMENSIONS: "768"
-      EMBEDDING_MODEL: bge-large
+      VECTOR_DIMENSIONS: "384"
+      EMBEDDING_MODEL: all-minilm
     command: >
       sh -c "
         echo 'Waiting for postgres...'
@@ -65,6 +65,8 @@ services:
       - .env
     environment:
       OLLAMA_HOST: http://ollama:11434
+      VECTOR_DIMENSIONS: "384"
+      EMBEDDING_MODEL: all-minilm
     command: uvicorn src.main:app --host 0.0.0.0 --port 8000
     depends_on:
       - redis
@@ -82,6 +84,8 @@ services:
       - .env
     environment:
       OLLAMA_HOST: http://ollama:11434
+      VECTOR_DIMENSIONS: "384"
+      EMBEDDING_MODEL: all-minilm
     command: python -m src.workers.worker
     depends_on:
       - redis
