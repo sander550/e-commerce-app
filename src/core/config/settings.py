@@ -19,7 +19,7 @@ class Settings:
     # ---------------------------------------------------------
     # VECTOR SEARCH (pgvector)
     # ---------------------------------------------------------
-    VECTOR_DIMENSIONS = int(os.getenv("VECTOR_DIMENSIONS", "1024"))
+    VECTOR_DIMENSIONS = int(os.getenv("VECTOR_DIMENSIONS", "384"))
 
     # ---------------------------------------------------------
     # EMBEDDING MODEL (Ollama)
