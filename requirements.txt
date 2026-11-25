@@ -22,3 +22,4 @@ pytest
 aiosqlite
 pytest-asyncio
 passlib
+pyinstrument
