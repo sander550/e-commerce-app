@@ -101,7 +101,7 @@ class Settings:
     # WORKER
     # ---------------------------------------------------------
     RESERVATION_TIME: int = 60 * 15
-    MAX_ATTEMPTS = 3
+    MAX_EMAIL_SEND_ATTEMPTS = 3
     QUEUE = "email_queue"
 
 
