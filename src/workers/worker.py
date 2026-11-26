@@ -42,8 +42,7 @@ async def email_worker_loop():
             data = json.loads(raw)
 
             # Retry logic for transient SMTP failures
-            max_send_retries = 3
-            for attempt in range(max_send_retries):
+            for attempt in range(settings.MAX_EMAIL_SEND_ATTEMPTS):
                 try:
                     await sender.send(
                         data["email"],
@@ -52,7 +51,7 @@ async def email_worker_loop():
                     )
                     break  # Success
                 except (TimeoutError, OSError, aiosmtplib.SMTPException) as e:
-                    if attempt == max_send_retries - 1:
+                    if attempt == settings.MAX_EMAIL_SEND_ATTEMPTS - 1:
                         raise  # Last attempt failed, re-raise
                     logger.warning("SMTP send attempt %d failed for %s: %s. Retrying...", 
                                    attempt + 1, data["email"], str(e))
@@ -65,7 +64,7 @@ async def email_worker_loop():
             try:
                 attempts = int(data.get("_attempts", 0)) + 1
 
-                if attempts < settings.MAX_ATTEMPTS:
+                if attempts < settings.MAX_EMAIL_SEND_ATTEMPTS:
                     data["_attempts"] = attempts
                     await redis_client.lpush(settings.QUEUE, json.dumps(data))
             except Exception:
