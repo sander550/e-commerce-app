@@ -9,21 +9,22 @@ class HybridSearchUseCase:
         self.vector_store = vector_store
         self.product_repo = product_repo
 
-    async def execute(self, query: str):
-        logger.info("Executing hybrid search for query: %s", query)
+    async def execute(self, query: str, user_id: int | None = None, session_id: str | None = None):
+        log_prefix = f"session_id={session_id} user_id={user_id}"
+        logger.info("Executing hybrid search %s query=%s", log_prefix, query)
         # 1. Embed query
         embedding = await self.embedding_service.embed(query)
         if not embedding:
-            logger.warning("No embedding generated for query: %s", query)
+            logger.warning("No embedding generated %s query=%s", log_prefix, query)
             return []
 
         # 2. Semantic search
         semantic_ids = await self.vector_store.search(embedding, limit=10)
-        logger.debug("Semantic search returned %d results", len(semantic_ids))
+        logger.debug("Semantic search returned %d results %s", len(semantic_ids), log_prefix)
 
         # 3. Keyword search
         keyword_ids = await self.product_repo.search_keyword(query)
-        logger.debug("Keyword search returned %d results", len(keyword_ids))
+        logger.debug("Keyword search returned %d results %s", len(keyword_ids), log_prefix)
 
         # 4. Merge results (semantic first, then keyword)
         merged_ids = []
@@ -46,5 +47,5 @@ class HybridSearchUseCase:
             if product:
                 products.append(product)
 
-        logger.info("Hybrid search completed for query: %s, returned %d products", query, len(products))
+        logger.info("Hybrid search completed %s query=%s results=%d", log_prefix, query, len(products))
         return products
