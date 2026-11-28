@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, ANY
 
 from fastapi.testclient import TestClient
 
@@ -34,6 +34,6 @@ def test_search_products_get():
         }
     ]
 
-    use_case.execute.assert_awaited_once_with(query="test")
+    use_case.execute.assert_awaited_once_with(query="test", user_id=None, session_id=ANY)
 
     app.dependency_overrides = {}
