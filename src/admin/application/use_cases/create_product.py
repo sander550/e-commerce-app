@@ -56,7 +56,6 @@ class CreateProductUseCase:
             f"Name: {name}. "
             f"Description: {description or ''}. "
             f"Category: {category.name if category else ''}. "
-            f"Price: {price}. "
         )
         embedding = await self.embedding_service.embed(text)
 
