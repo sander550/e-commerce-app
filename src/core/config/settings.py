@@ -22,11 +22,13 @@ class Settings:
     VECTOR_DIMENSIONS = int(os.getenv("VECTOR_DIMENSIONS", "384"))
 
     # ---------------------------------------------------------
-    # EMBEDDING MODEL (Ollama)
+    #  Ollama
     # ---------------------------------------------------------
     EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
     OLLAMA_HOST = os.getenv("OLLAMA_HOST")  # Change this in env if you use localhost
     EMBEDDING_TIMEOUT = 30
+
+    CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL")
 
     # ---------------------------------------------------------
     # JWT AUTH
