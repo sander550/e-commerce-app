@@ -1,0 +1,50 @@
+from fastapi import Depends
+
+from core.application.providers.repo_provider import RepoProvider
+from core.application.providers.repo_provider import get_provider
+
+from ai.application.use_cases.create_conversation import CreateConversationUseCase
+from ai.application.use_cases.delete_conversation import DeleteConversationUseCase
+from ai.application.use_cases.get_conversation import GetConversationUseCase
+from ai.application.use_cases.get_conversation_messages import GetConversationMessagesUseCase
+from ai.application.use_cases.send_message import SendMessageUseCase
+
+
+def get_create_conversation_use_case(
+    provider: RepoProvider = Depends(get_provider),
+) -> CreateConversationUseCase:
+    return CreateConversationUseCase(
+        ai_repo=provider.ai_repo,
+    )
+
+
+def get_delete_conversation_use_case(
+    provider: RepoProvider = Depends(get_provider),
+) -> DeleteConversationUseCase:
+    return DeleteConversationUseCase(
+        ai_repo=provider.ai_repo,
+    )
+
+
+def get_get_conversation_use_case(
+    provider: RepoProvider = Depends(get_provider),
+) -> GetConversationUseCase:
+    return GetConversationUseCase(
+        ai_repo=provider.ai_repo,
+    )
+
+
+def get_get_conversation_messages_use_case(
+    provider: RepoProvider = Depends(get_provider),
+) -> GetConversationMessagesUseCase:
+    return GetConversationMessagesUseCase(
+        ai_repo=provider.ai_repo,
+    )
+
+
+def get_send_message_use_case(
+    provider: RepoProvider = Depends(get_provider),
+) -> SendMessageUseCase:
+    return SendMessageUseCase(
+        ai_repo=provider.ai_repo,
+    )
