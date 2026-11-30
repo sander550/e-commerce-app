@@ -1,3 +1,4 @@
+from ai.infrastructure.repositories.ai_repo_impl import AIRepository
 from auth.infrastructure.repositories.user_repo_impl import UserRepository
 from auth.infrastructure.repositories.token_repo_impl import TokenRepository
 from cart.infrastructure.repositories.cart_repo_impl import CartRepository
@@ -32,6 +33,9 @@ class RepoProvider:
 
         # Cart
         self.cart_repo = CartRepository(session)
+
+        # AI
+        self.ai_repo = AIRepository(session)
 
         self.email_queue = RedisEmailQueue(redis_client)
 
