@@ -35,6 +35,9 @@ from order.infrastructure.db.order_model import OrderModel
 from order.infrastructure.db.order_item_model import OrderItemModel
 from payment.infrastructure.db.payment_model import PaymentModel
 from search.infrastructure.db.embedding_model import ProductEmbeddingModel
+from ai.infrastructure.db.conversation_model import ConversationModel
+from ai.infrastructure.db.message_model import MessageModel
+from ai.infrastructure.db.state_model import AgentStateModel
 
 # -------------------------------------------------------------------
 # IMPORT DATABASE BASE
