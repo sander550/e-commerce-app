@@ -1,16 +1,18 @@
 import logging
 
+from core.config.settings import settings
 from ai.domain.entities.message import Message
 from ai.domain.interfaces.ai_repo import IAIRepository
-
+from core.infrastructure.ollama import OllamaClient
 
 logger = logging.getLogger(__name__)
 
 
 class SendMessageUseCase:
 
-    def __init__(self, ai_repo: IAIRepository):
+    def __init__(self, ai_repo: IAIRepository, ollama_client: OllamaClient):
         self.ai_repo = ai_repo
+        self.ollama_client = ollama_client
 
     async def execute(self, conversation_id: int, user_id: int, content: str) -> Message:
 
@@ -37,27 +39,70 @@ class SendMessageUseCase:
                 user_id,
                 conversation_id,
             )
-            raise ValueError("You do not have permission to access this conversation")
+            raise ValueError(
+                "You do not have permission to access this conversation"
+            )
 
-        # VALIDATE MESSAGE
-        if not content.strip():
+        content = content.strip()
+
+        if not content:
             raise ValueError("Message cannot be empty")
 
-        # CREATE DOMAIN ENTITY
-        message = Message(
+        # CREATE USER MESSAGE
+        user_message = Message(
             id=None,
             conversation_id=conversation_id,
             role="user",
-            content=content.strip(),
+            content=content,
         )
 
-        # SAVE MESSAGE
-        saved_message = await self.ai_repo.add_message(message)
+        # SAVE USER MESSAGE
+        saved_user_message = await self.ai_repo.add_message(
+            user_message
+        )
 
         logger.info(
-            "Message saved: message_id=%d, conversation_id=%d",
-            saved_message.id,
+            "User message saved: message_id=%d, conversation_id=%d",
+            saved_user_message.id,
             conversation_id,
         )
 
-        return saved_message
+        messages = await self.ai_repo.get_messages(
+            conversation_id
+        )
+
+        # CONVERT TO LLM FORMAT
+        llm_messages = [
+            {
+                "role": message.role,
+                "content": message.content,
+            }
+            for message in messages
+        ]
+
+        # CALL LLM
+        ai_content = await self.ollama_client.chat(
+            model=settings.CHAT_MODEL,
+            messages=llm_messages,
+        )
+
+        # CREATE AI MESSAGE
+        ai_message = Message(
+            id=None,
+            conversation_id=conversation_id,
+            role="assistant",
+            content=ai_content,
+        )
+
+        # SAVE AI MESSAGE
+        saved_ai_message = await self.ai_repo.add_message(
+            ai_message
+        )
+
+        logger.info(
+            "AI message saved: message_id=%d, conversation_id=%d",
+            saved_ai_message.id,
+            conversation_id,
+        )
+
+        return saved_ai_message
