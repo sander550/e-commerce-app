@@ -67,6 +67,8 @@ services:
       OLLAMA_HOST: http://ollama:11434
       VECTOR_DIMENSIONS: "384"
       EMBEDDING_MODEL: all-minilm
+      OLLAMA_CHAT_MODEL: qwen3:1.7b
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     command: uvicorn src.main:app --host 0.0.0.0 --port 8000
     depends_on:
       - redis
@@ -86,6 +88,7 @@ services:
       OLLAMA_HOST: http://ollama:11434
       VECTOR_DIMENSIONS: "384"
       EMBEDDING_MODEL: all-minilm
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     command: python -m src.workers.worker
     depends_on:
       - redis
