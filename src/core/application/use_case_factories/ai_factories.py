@@ -6,9 +6,12 @@ from core.application.providers.repo_provider import get_provider
 from ai.application.use_cases.create_conversation import CreateConversationUseCase
 from ai.application.use_cases.delete_conversation import DeleteConversationUseCase
 from ai.application.use_cases.get_conversation import GetConversationUseCase
+from ai.application.use_cases.get_conversations import GetConversationsUseCase
 from ai.application.use_cases.get_conversation_messages import GetConversationMessagesUseCase
 from ai.application.use_cases.send_message import SendMessageUseCase
 
+
+from core.infrastructure.ollama import OllamaClient
 
 def get_create_conversation_use_case(
     provider: RepoProvider = Depends(get_provider),
@@ -34,6 +37,14 @@ def get_get_conversation_use_case(
     )
 
 
+def get_get_conversations_use_case(
+    provider: RepoProvider = Depends(get_provider),
+) -> GetConversationsUseCase:
+    return GetConversationsUseCase(
+        ai_repo=provider.ai_repo,
+    )
+
+
 def get_get_conversation_messages_use_case(
     provider: RepoProvider = Depends(get_provider),
 ) -> GetConversationMessagesUseCase:
@@ -47,4 +58,5 @@ def get_send_message_use_case(
 ) -> SendMessageUseCase:
     return SendMessageUseCase(
         ai_repo=provider.ai_repo,
+        ollama_client=OllamaClient(),
     )
