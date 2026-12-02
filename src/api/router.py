@@ -8,6 +8,7 @@ from payment.routes.payment_routes import router as payment_router
 from search.routes.search_routes import router as search_router
 from catalog.routes.category_routes import router as category_router
 from admin.routes.admin_routes import router as admin_router
+from ai.routes.ai_routes import router as ai_router
 
 
 router = APIRouter()
@@ -21,3 +22,4 @@ router.include_router(order_router)
 router.include_router(payment_router)
 router.include_router(category_router)
 router.include_router(admin_router)
+router.include_router(ai_router)
