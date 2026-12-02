@@ -1,10 +1,13 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Integer, ForeignKey, String, Text, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from src.core.infrastructure.database import Base
-from ai.infrastructure.db.conversation_model import ConversationModel
+from core.infrastructure.database import Base
+
+if TYPE_CHECKING:
+    from ai.infrastructure.db.conversation_model import ConversationModel
 
 
 class MessageModel(Base):
