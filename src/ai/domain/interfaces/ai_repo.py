@@ -13,7 +13,11 @@ class IAIRepository(ABC):
         pass
 
     @abstractmethod
-    async def get_conversation(self, conversation_id: int) -> Optional[Conversation]:
+    async def get_conversations(self, conversation_id: int) -> Optional[Conversation]:
+        pass
+
+    @abstractmethod
+    async def get_conversations_by_user(self, user_id: int) -> list[Conversation]:
         pass
 
     @abstractmethod
