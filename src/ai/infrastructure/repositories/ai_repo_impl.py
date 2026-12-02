@@ -72,6 +72,7 @@ class AIRepository(IAIRepository):
 
         self.db.add(model)
         await self.db.flush()
+        await self.db.commit()
 
         return self._conversation_to_domain(model)
 
@@ -88,6 +89,23 @@ class AIRepository(IAIRepository):
 
         return self._conversation_to_domain(model) if model else None
 
+    async def get_conversations_by_user(
+        self,
+        user_id: int,
+    ) -> list[Conversation]:
+        result = await self.db.execute(
+            select(ConversationModel)
+            .where(ConversationModel.user_id == user_id)
+            .order_by(ConversationModel.updated_at.desc())
+        )
+
+        models = result.scalars().all()
+
+        return [
+            self._conversation_to_domain(model)
+            for model in models
+        ]
+
     async def delete_conversation(
         self,
         conversation_id: int,
@@ -101,6 +119,7 @@ class AIRepository(IAIRepository):
 
         if model:
             await self.db.delete(model)
+            await self.db.commit()
 
     # ---------------------------------------------------------
     # MESSAGES
@@ -118,6 +137,7 @@ class AIRepository(IAIRepository):
 
         self.db.add(model)
         await self.db.flush()
+        await self.db.commit()
 
         return self._message_to_domain(model)
 
@@ -182,5 +202,6 @@ class AIRepository(IAIRepository):
             self.db.add(model)
 
         await self.db.flush()
+        await self.db.commit()
 
         return self._agent_state_to_domain(model)
