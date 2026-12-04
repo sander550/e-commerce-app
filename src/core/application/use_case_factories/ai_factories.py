@@ -1,5 +1,6 @@
 from fastapi import Depends
 
+from ai.domain.services.ai_services import AIServices
 from core.application.providers.repo_provider import RepoProvider
 from core.application.providers.repo_provider import get_provider
 
@@ -56,7 +57,10 @@ def get_get_conversation_messages_use_case(
 def get_send_message_use_case(
     provider: RepoProvider = Depends(get_provider),
 ) -> SendMessageUseCase:
+    ollama_client = OllamaClient()
+
     return SendMessageUseCase(
         ai_repo=provider.ai_repo,
-        ollama_client=OllamaClient(),
+        ollama_client=ollama_client,
+        ai_services=AIServices(ollama_client),
     )
