@@ -24,11 +24,12 @@ class Settings:
     # ---------------------------------------------------------
     #  Ollama
     # ---------------------------------------------------------
-    EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
     OLLAMA_HOST = os.getenv("OLLAMA_HOST")  # Change this in env if you use localhost
     EMBEDDING_TIMEOUT = 30
 
-    CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL")
+    EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
+    CHAT_STATE_MODEL = os.getenv("CHAT_STATE_MODEL")
+    CHAT_RESPONSE_MODEL = os.getenv("OLLAMA_CHAT_MODEL")
 
     # ---------------------------------------------------------
     # JWT AUTH
