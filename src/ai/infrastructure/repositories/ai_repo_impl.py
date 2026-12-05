@@ -205,3 +205,18 @@ class AIRepository(IAIRepository):
         await self.db.commit()
 
         return self._agent_state_to_domain(model)
+
+    async def create_agent_state(
+            self,
+            agent_state: AgentState,
+    ) -> AgentState:
+        model = AgentStateModel(
+            conversation_id=agent_state.conversation_id,
+            state=agent_state.state,
+        )
+
+        self.db.add(model)
+        await self.db.commit()
+        await self.db.refresh(model)
+
+        return self._agent_state_to_domain(model)
