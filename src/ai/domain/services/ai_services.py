@@ -67,7 +67,7 @@ updated state.
 """
 
         response = await self.ollama_client.chat(
-            model=settings.CHAT_MODEL,
+            model=settings.CHAT_STATE_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
