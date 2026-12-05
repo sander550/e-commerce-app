@@ -13,7 +13,7 @@ class IAIRepository(ABC):
         pass
 
     @abstractmethod
-    async def get_conversations(self, conversation_id: int) -> Optional[Conversation]:
+    async def get_conversation(self, conversation_id: int) -> Optional[Conversation]:
         pass
 
     @abstractmethod
@@ -38,4 +38,8 @@ class IAIRepository(ABC):
 
     @abstractmethod
     async def save_agent_state(self, state: AgentState) -> AgentState:
+        pass
+
+    @abstractmethod
+    async def create_agent_state(self, state: AgentState) -> AgentState:
         pass
