@@ -203,6 +203,7 @@ class AIRepository(IAIRepository):
 
         await self.db.flush()
         await self.db.commit()
+        await self.db.refresh(model)
 
         return self._agent_state_to_domain(model)
 
