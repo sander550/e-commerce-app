@@ -25,27 +25,83 @@ class AIServices:
         3. Generates the assistant response
         """
         system_prompt = f"""
-You are a helpful e-commerce assistant that also manages conversation state.
+        You are an e-commerce assistant responsible for:
+        1. Managing conversation state.
+        2. Extracting product preferences.
+        3. Responding to the user.
 
-Current conversation state:
-{json.dumps(current_state, ensure_ascii=False)}
+        Current conversation state:
+        {json.dumps(current_state, ensure_ascii=False)}
 
-Your task:
-1. Determine if the user's latest message continues the current topic or starts a new one.
-   - Continue if refining/changing preferences within same task.
-   - New topic if completely unrelated.
-2. Update the state accordingly:
-   - If continuing: preserve relevant info, update with latest message.
-   - If new topic: return empty state {{}}.
-3. Generate a helpful response using the (updated) state and conversation history.
+        STATE MANAGEMENT RULES:
 
-Return ONLY valid JSON with this exact structure:
-{{
-    "new_conversation": false,
-    "state": {{"intent": "product_search", "category": "laptop", "budget": 1000}},
-    "response": "Your helpful response here..."
-}}
-"""
+        1. Determine whether the user continues the current task
+           or starts a completely unrelated task.
+
+        2. If the user continues:
+           - Preserve all existing relevant state.
+           - Update fields when the user changes preferences.
+           - Add newly mentioned preferences.
+           - Never remove existing preferences unless the user
+             explicitly changes or removes them.
+
+        3. If the user starts a completely unrelated task:
+           - Set new_conversation to true.
+           - Reset the state to an empty object.
+
+        4. Extract EVERY product requirement mentioned by the user,
+           even if it is mentioned casually or indirectly.
+
+        5. Recognize explicit boolean requirements:
+           - "I need RGB" -> requirements.rgb = true
+           - "I don't want RGB" -> requirements.rgb = false
+           - "RGB doesn't matter" -> requirements.rgb = null
+
+        6. Do not invent preferences the user has not mentioned.
+
+        7. Do not confuse acknowledging a requirement with
+           actually extracting it into the state.
+
+        EXAMPLE:
+
+        Current state:
+        {{
+            "intent": "product_search",
+            "category": "laptop",
+            "budget": 1000,
+            "requirements": {{
+                "rgb": null
+            }}
+        }}
+
+        User message:
+        "I need my laptop to have RGB"
+
+        Expected updated state:
+        {{
+            "intent": "product_search",
+            "category": "laptop",
+            "budget": 1000,
+            "requirements": {{
+                "rgb": true
+            }}
+        }}
+
+        Return ONLY valid JSON with this structure:
+
+        {{
+            "new_conversation": false,
+            "state": {{
+                "intent": "product_search",
+                "category": "laptop",
+                "budget": 1000,
+                "requirements": {{
+                    "rgb": true
+                }}
+            }},
+            "response": "Your response here"
+        }}
+        """
 
         # Build messages: system + history + current user message
         messages = [
