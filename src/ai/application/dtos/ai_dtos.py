@@ -31,6 +31,24 @@ class MessageResponse(BaseModel):
     created_at: datetime
 
 
+class ProductResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: str | None = None
+    price: float
+    stock: int
+    category_id: int
+    image_url: str | None = None
+    is_active: bool = True
+
+
+class SendMessageResponse(BaseModel):
+    message: MessageResponse
+    products: list[ProductResponse] = []
+
+
 class AgentStateResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
