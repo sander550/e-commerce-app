@@ -3,7 +3,12 @@ from fastapi import Depends
 from ai.domain.services.ai_services import AIServices
 from core.application.providers.repo_provider import RepoProvider
 from core.application.providers.repo_provider import get_provider
+from core.config.settings import settings
 from core.infrastructure.ollama import OllamaClient
+
+from search.application.use_cases.hybrid_search import HybridSearchUseCase
+from search.domain.services.embedding_service import EmbeddingService
+from search.infrastructure.vector_store.pgvector_store import PgVectorStore
 
 from ai.application.use_cases.create_conversation import CreateConversationUseCase
 from ai.application.use_cases.delete_conversation import DeleteConversationUseCase
@@ -58,8 +63,18 @@ def get_send_message_use_case(
 ) -> SendMessageUseCase:
     ollama_client = OllamaClient()
 
+    search_use_case = HybridSearchUseCase(
+        embedding_service=EmbeddingService(
+            ollama_client,
+            settings.EMBEDDING_MODEL,
+        ),
+        vector_store=PgVectorStore(),
+        product_repo=provider.product_repo,
+    )
+
     return SendMessageUseCase(
         ai_repo=provider.ai_repo,
         ollama_client=ollama_client,
         ai_services=AIServices(ollama_client),
+        search_use_case=search_use_case,
     )
