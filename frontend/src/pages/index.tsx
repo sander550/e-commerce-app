@@ -113,7 +113,6 @@ export default function Index() {
     setSearchResults(found);
     setSearchActive(true);
     setError(null);
-    setShowSupport(false);
   }
 
   async function addToCart(productId: number) {
@@ -233,6 +232,16 @@ export default function Index() {
           max-width: 1400px;
           margin: 0 auto;
           padding: 32px 24px;
+          transition: padding-right 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Shift the storefront left while the support panel is open. */
+        .page-wrapper.support-open {
+          padding-right: calc(24px + 440px);
+        }
+
+        .page-wrapper.support-open .product-grid {
+          grid-template-columns: repeat(3, 1fr);
         }
 
         .header-bar {
@@ -760,6 +769,8 @@ export default function Index() {
         @media (max-width: 768px) {
           .support-drawer { width: 100vw; max-width: 100vw; }
           .page-wrapper { padding: 20px 16px; }
+          .page-wrapper.support-open { padding-right: 16px; }
+          .page-wrapper.support-open .product-grid { grid-template-columns: repeat(2, 1fr); }
           .header-bar { gap: 16px; margin-bottom: 32px; }
           .brand { font-size: 24px; }
           .brand-mark { width: 36px; height: 36px; font-size: 16px; }
@@ -777,6 +788,7 @@ export default function Index() {
 
         @media (max-width: 480px) {
           .product-grid { grid-template-columns: 1fr; max-width: 320px; margin: 0 auto; }
+          .page-wrapper.support-open .product-grid { grid-template-columns: 1fr; max-width: 320px; margin: 0 auto; }
           .header-bar { flex-direction: column; align-items: stretch; }
           .search-field { order: 3; }
           .header-actions { justify-content: flex-end; }
@@ -784,10 +796,15 @@ export default function Index() {
 
         @media (min-width: 769px) and (max-width: 1100px) {
           .product-grid { grid-template-columns: repeat(3, 1fr); }
+          .page-wrapper.support-open .product-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 769px) and (max-width: 900px) {
+          .page-wrapper.support-open .product-grid { grid-template-columns: 1fr; }
         }
       `}</style>
 
-      <div className="page-wrapper">
+      <div className={`page-wrapper ${showSupport ? 'support-open' : ''}`}>
         {/* HEADER */}
         <header className="header-bar">
           <a href="/" className="brand" onClick={() => navigate("/")}>
