@@ -125,6 +125,29 @@ const categoryStyles = `
 
   .empty-desc { font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
 
+  /* Loading */
+  .loading-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--fg-muted);
+    font-size: 18px;
+  }
+
+  .loading-spinner {
+    width: 44px;
+    height: 44px;
+    border: 3px solid var(--border);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
   @media (max-width: 1100px) { .product-grid { grid-template-columns: repeat(4, 1fr); } }
   @media (max-width: 850px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 620px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -361,26 +384,9 @@ export default function CategoryPage() {
 
 function LoadingScreen() {
   return (
-    <div className="screen">
-      <div className="screen-card">
-        <div className="screen-icon">⏳</div>
-        <h1>Loading…</h1>
-      </div>
-    </div>
-  );
-}
-
-function EmptyState({ title, description, action }: { title: string; description: string; action: React.ReactNode }) {
-  return (
-    <div className="screen">
-      <div className="screen-card">
-        <div className="empty-state">
-          <div className="empty-icon">📦</div>
-          <div className="empty-title">{title}</div>
-          <div className="empty-desc">{description}</div>
-          {action}
-        </div>
-      </div>
+    <div className="loading-screen">
+      <div className="loading-spinner" />
+      <span>Loading…</span>
     </div>
   );
 }
