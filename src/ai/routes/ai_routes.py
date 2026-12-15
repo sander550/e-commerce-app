@@ -5,6 +5,8 @@ from ai.application.dtos.ai_dtos import (
     ConversationResponse,
     SendMessageRequest,
     MessageResponse,
+    SendMessageResponse,
+    ProductResponse,
 )
 
 from ai.application.use_cases.create_conversation import CreateConversationUseCase
@@ -144,7 +146,7 @@ async def get_conversation_messages(
 
 @router.post(
     "/conversations/{conversation_id}/messages",
-    response_model=MessageResponse,
+    response_model=SendMessageResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def send_message(
@@ -154,10 +156,18 @@ async def send_message(
     use_case: SendMessageUseCase = Depends(get_send_message_use_case),
 ):
     try:
-        return await use_case.execute(
+        result = await use_case.execute(
             conversation_id=conversation_id,
             user_id=current_user.id,
             content=request.content,
+        )
+
+        return SendMessageResponse(
+            message=MessageResponse.model_validate(result.message),
+            products=[
+                ProductResponse.model_validate(product)
+                for product in result.products
+            ],
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
