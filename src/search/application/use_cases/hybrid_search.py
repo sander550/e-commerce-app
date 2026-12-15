@@ -40,6 +40,9 @@ class HybridSearchUseCase:
                 merged_ids.append(pid)
                 seen.add(pid)
 
+        # Keep the result set focused for both the UI and the LLM prompt
+        merged_ids = merged_ids[:10]
+
         # 5. Fetch domain objects
         products = []
         for pid in merged_ids:
