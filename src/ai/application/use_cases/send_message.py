@@ -1,11 +1,11 @@
 import logging
 
-from core.config.settings import settings
-from ai.domain.entities.message import Message
+from ai.domain.entities.message import Message, SendMessageResult
 from ai.domain.interfaces.ai_repo import IAIRepository
 from core.infrastructure.ollama import OllamaClient
 from ai.domain.entities.agent_state import AgentState
 from ai.domain.services.ai_services import AIServices
+from search.application.use_cases.hybrid_search import HybridSearchUseCase
 
 logger = logging.getLogger(__name__)
 
@@ -16,17 +16,19 @@ class SendMessageUseCase:
         ai_repo: IAIRepository,
         ollama_client: OllamaClient,
         ai_services: AIServices,
+        search_use_case: HybridSearchUseCase,
     ):
         self.ai_repo = ai_repo
         self.ollama_client = ollama_client
         self.ai_service = ai_services
+        self.search_use_case = search_use_case
 
     async def execute(
         self,
         conversation_id: int,
         user_id: int,
         content: str,
-    ) -> Message:
+    ) -> SendMessageResult:
 
         logger.info(
             "Sending message to conversation_id=%d, user_id=%d",
@@ -80,23 +82,20 @@ class SendMessageUseCase:
                 )
             )
 
-        # GET CONVERSATION HISTORY
         messages = await self.ai_repo.get_messages(
             conversation_id
         )
 
-        recent_messages = messages[-10:]
-
-        # CONVERT HISTORY TO LLM FORMAT
         history = [
             {
                 "role": message.role,
                 "content": message.content,
             }
-            for message in recent_messages
-        ]
+            for message in messages
+            if message.id != saved_user_message.id
+        ][-10:]
 
-        # SINGLE LLM CALL: determine new topic, update state, generate response
+        # SINGLE LLM CALL: UPDATE STATE AND CONFIRM THE SEARCH FILTERS
         result = await self.ai_service.generate_response_with_state(
             current_state=agent_state.state,
             user_message=content,
@@ -107,14 +106,47 @@ class SendMessageUseCase:
         agent_state.state = result["state"]
         ai_content = result["response"]
 
+        # SAVE UPDATED STATE
+        await self.ai_repo.save_agent_state(agent_state)
+
+        logger.info(
+            "Agent state saved: conversation_id=%d state=%s",
+            conversation_id,
+            agent_state.state,
+        )
+
         if is_new_topic:
             logger.info(
                 "New topic detected: conversation_id=%d",
                 conversation_id,
             )
 
-        # SAVE UPDATED STATE
-        await self.ai_repo.save_agent_state(agent_state)
+        products = []
+
+        # ONLY SEARCH WHEN THE LLM DECIDED A PRODUCT SEARCH IS NEEDED
+        if result["search"]:
+            search_query = self.ai_service.merge_message_with_state(
+                agent_state.state,
+                content,
+            )
+
+            try:
+                products = await self.search_use_case.execute(
+                    query=search_query,
+                    user_id=user_id,
+                    session_id=f"conversation-{conversation_id}",
+                )
+
+                products = [
+                    product for product in products if product.is_active
+                ][:10]
+
+            except Exception:
+                logger.exception(
+                    "Product search failed: conversation_id=%d query=%s",
+                    conversation_id,
+                    search_query,
+                )
 
         # CREATE AI MESSAGE
         ai_message = Message(
@@ -130,9 +162,13 @@ class SendMessageUseCase:
         )
 
         logger.info(
-            "AI message saved: message_id=%d, conversation_id=%d",
+            "AI message saved: message_id=%d, conversation_id=%d, products=%d",
             saved_ai_message.id,
             conversation_id,
+            len(products),
         )
 
-        return saved_ai_message
+        return SendMessageResult(
+            message=saved_ai_message,
+            products=products,
+        )
