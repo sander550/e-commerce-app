@@ -237,6 +237,8 @@ def test_create_conversation_post_value_error(client):
 
 def test_create_conversation_post_title_too_long(client):
     app.dependency_overrides[auth_optional] = lambda: 1
+    app.dependency_overrides[get_create_conversation_use_case] = lambda: AsyncMock()
+    app.dependency_overrides[get_get_conversations_use_case] = lambda: AsyncMock()
 
     response = client.post(
         "/ai/conversations",
@@ -638,6 +640,7 @@ def test_send_message_post_value_error(client):
 
 def test_send_message_post_empty_content_validation(client):
     app.dependency_overrides[auth_optional] = lambda: 1
+    app.dependency_overrides[get_send_message_use_case] = lambda: AsyncMock()
 
     response = client.post(
         "/ai/conversations/5/messages",
@@ -649,6 +652,7 @@ def test_send_message_post_empty_content_validation(client):
 
 def test_send_message_post_content_too_long_validation(client):
     app.dependency_overrides[auth_optional] = lambda: 1
+    app.dependency_overrides[get_send_message_use_case] = lambda: AsyncMock()
 
     response = client.post(
         "/ai/conversations/5/messages",

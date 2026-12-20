@@ -10,6 +10,9 @@ os.environ["TESTING"] = "true"
 # Use SQLite for tests
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
 
+# Keep dependency factories constructible without a real Ollama server.
+os.environ.setdefault("OLLAMA_HOST", "http://localhost:11434")
+
 
 # ---------------------------------------------------------
 # MAKE SRC IMPORTABLE
