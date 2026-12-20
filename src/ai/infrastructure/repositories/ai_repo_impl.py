@@ -30,6 +30,7 @@ class AIRepository(IAIRepository):
         return Conversation(
             id=model.id,
             user_id=model.user_id,
+            anonymous_session_id=model.anonymous_session_id,
             title=model.title,
             created_at=model.created_at,
             updated_at=model.updated_at,
@@ -67,6 +68,7 @@ class AIRepository(IAIRepository):
     ) -> Conversation:
         model = ConversationModel(
             user_id=conversation.user_id,
+            anonymous_session_id=conversation.anonymous_session_id,
             title=conversation.title,
         )
 
@@ -96,6 +98,23 @@ class AIRepository(IAIRepository):
         result = await self.db.execute(
             select(ConversationModel)
             .where(ConversationModel.user_id == user_id)
+            .order_by(ConversationModel.updated_at.desc())
+        )
+
+        models = result.scalars().all()
+
+        return [
+            self._conversation_to_domain(model)
+            for model in models
+        ]
+
+    async def get_conversations_by_anonymous_session(
+        self,
+        anonymous_session_id: str,
+    ) -> list[Conversation]:
+        result = await self.db.execute(
+            select(ConversationModel)
+            .where(ConversationModel.anonymous_session_id == anonymous_session_id)
             .order_by(ConversationModel.updated_at.desc())
         )
 

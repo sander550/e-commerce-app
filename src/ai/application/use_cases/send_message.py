@@ -26,14 +26,16 @@ class SendMessageUseCase:
     async def execute(
         self,
         conversation_id: int,
-        user_id: int,
-        content: str,
+        user_id: int | None = None,
+        anonymous_session_id: str | None = None,
+        content: str = "",
     ) -> SendMessageResult:
 
         logger.info(
-            "Sending message to conversation_id=%d, user_id=%d",
+            "Sending message to conversation_id=%d, user_id=%s, anonymous_session_id=%s",
             conversation_id,
             user_id,
+            anonymous_session_id,
         )
 
         # CHECK CONVERSATION
@@ -45,10 +47,18 @@ class SendMessageUseCase:
             raise ValueError("Conversation not found")
 
         # CHECK OWNERSHIP
-        if conversation.user_id != user_id:
-            raise ValueError(
-                "You do not have permission to access this conversation"
-            )
+        if user_id is not None:
+            if conversation.user_id != user_id:
+                raise ValueError(
+                    "You do not have permission to access this conversation"
+                )
+        elif anonymous_session_id is not None:
+            if conversation.anonymous_session_id != anonymous_session_id:
+                raise ValueError(
+                    "You do not have permission to access this conversation"
+                )
+        else:
+            raise ValueError("You do not have permission to access this conversation")
 
         # VALIDATE CONTENT
         content = content.strip()

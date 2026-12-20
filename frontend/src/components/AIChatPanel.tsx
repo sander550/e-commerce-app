@@ -27,11 +27,12 @@ interface Product {
 
 interface AIChatPanelProps {
   onProductsFound?: (products: Product[]) => void;
+  isLoggedIn?: boolean;
 }
 
 const API = "/api/ai";
 
-export default function AIChatPanel({ onProductsFound }: AIChatPanelProps) {
+export default function AIChatPanel({ onProductsFound, isLoggedIn = false }: AIChatPanelProps) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -45,6 +46,9 @@ export default function AIChatPanel({ onProductsFound }: AIChatPanelProps) {
 
   // Helper to check if active conversation is sending
   const isSending = activeId ? sendingIds.has(activeId) : false;
+
+  // Check if user can create more conversations (logged out users limited to 1)
+  const canCreateConversation = isLoggedIn || conversations.length === 0;
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -117,6 +121,13 @@ export default function AIChatPanel({ onProductsFound }: AIChatPanelProps) {
   }
 
   async function createConversation() {
+    // Prevent creating more conversations if logged out and already have one
+    if (!canCreateConversation) {
+      setError("Please log in to create more conversations.");
+      setShowNewChatDialog(false);
+      return;
+    }
+
     const title = newChatTitle.trim() || "New conversation";
     try {
       setError(null);
@@ -139,6 +150,10 @@ export default function AIChatPanel({ onProductsFound }: AIChatPanelProps) {
   }
 
   function handleNewChatClick() {
+    if (!canCreateConversation) {
+      setError("Please log in to create more conversations.");
+      return;
+    }
     setNewChatTitle("");
     setShowNewChatDialog(true);
   }
@@ -215,6 +230,13 @@ export default function AIChatPanel({ onProductsFound }: AIChatPanelProps) {
   useEffect(() => { loadConversations(); }, []);
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isSending]);
   useEffect(() => { inputRef.current?.focus(); }, [activeId]);
+
+  // Auto-open new chat dialog when no conversations exist
+  useEffect(() => {
+    if (!loading && conversations.length === 0 && !showNewChatDialog) {
+      setShowNewChatDialog(true);
+    }
+  }, [loading, conversations.length, showNewChatDialog]);
 
   function renderMarkdown(content: string) {
     const parts = content.split(/(\*\*.*?\*\*|`.*?`|```[\s\S]*?```)/g);
@@ -871,7 +893,7 @@ export default function AIChatPanel({ onProductsFound }: AIChatPanelProps) {
           <button
             className="ai-new-btn"
             onClick={handleNewChatClick}
-            disabled={loading || isSending}
+            disabled={loading || isSending || !canCreateConversation}
             aria-label="Start new conversation"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -879,6 +901,7 @@ export default function AIChatPanel({ onProductsFound }: AIChatPanelProps) {
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
             <span>New chat</span>
+            {!canCreateConversation && <span style={{fontSize: 10, opacity: 0.7, marginLeft: 6}}>(login for more)</span>}
           </button>
         </div>
       </header>
@@ -913,6 +936,12 @@ export default function AIChatPanel({ onProductsFound }: AIChatPanelProps) {
         {conversations.length === 0 && (
           <div style={{ fontSize: 12, color: "var(--fg-subtle)", padding: "8px 4px" }}>
             No conversations yet. Start a new chat!
+          </div>
+        )}
+
+        {!canCreateConversation && conversations.length > 0 && (
+          <div style={{ fontSize: 12, color: "var(--brand)", padding: "8px 4px", fontWeight: 500 }}>
+            Log in to create more conversations
           </div>
         )}
 

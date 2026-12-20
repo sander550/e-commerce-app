@@ -832,19 +832,22 @@ export default function Index() {
               <>
                 <Link to="/cart" className="icon-btn" title="Cart" aria-label="Cart">🛒</Link>
                 <Link to="/orders" className="icon-btn" title="Orders" aria-label="Orders">📦</Link>
-
-                <button
-                  className={`icon-btn ${showSupport ? 'active' : ''}`}
-                  onClick={() => setShowSupport(!showSupport)}
-                  aria-label={showSupport ? "Close Support" : "Open Support"}
-                  aria-pressed={showSupport}
-                  title={showSupport ? "Close Support" : "Support"}
-                >
-                  💬
-                </button>
-
-                <Link to="/profile" className="icon-btn" title="Profile" aria-label="Profile">👤</Link>
               </>
+            ) : null}
+
+            {/* Chat button - always visible */}
+            <button
+              className={`icon-btn ${showSupport ? 'active' : ''}`}
+              onClick={() => setShowSupport(!showSupport)}
+              aria-label={showSupport ? "Close Support" : "Open Support"}
+              aria-pressed={showSupport}
+              title={showSupport ? "Close Support" : "Support"}
+            >
+              💬
+            </button>
+
+            {loggedIn ? (
+              <Link to="/profile" className="icon-btn" title="Profile" aria-label="Profile">👤</Link>
             ) : (
               <>
                 <Link className="nav-link" to="/login">Sign In</Link>
@@ -963,7 +966,7 @@ export default function Index() {
             </button>
           </div>
           <div className="support-drawer-content">
-            <AIChatPanel onProductsFound={showAIProducts} />
+            <AIChatPanel onProductsFound={showAIProducts} isLoggedIn={loggedIn} />
           </div>
         </aside>
       </div>

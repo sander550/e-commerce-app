@@ -11,12 +11,13 @@ class DeleteConversationUseCase:
     def __init__(self, ai_repo: IAIRepository):
         self.ai_repo = ai_repo
 
-    async def execute(self, conversation_id: int, user_id: int) -> None:
+    async def execute(self, conversation_id: int, user_id: int | None = None, anonymous_session_id: str | None = None) -> None:
 
         logger.info(
-            "Deleting AI conversation: conversation_id=%d, user_id=%d",
+            "Deleting AI conversation: conversation_id=%d, user_id=%s, anonymous_session_id=%s",
             conversation_id,
             user_id,
+            anonymous_session_id,
         )
 
         conversation = await self.ai_repo.get_conversation(conversation_id)
@@ -28,12 +29,24 @@ class DeleteConversationUseCase:
             )
             raise ValueError("Conversation not found")
 
-        if conversation.user_id != user_id:
-            logger.warning(
-                "User %d attempted to delete conversation %d without permission",
-                user_id,
-                conversation_id,
-            )
+        # Check ownership
+        if user_id is not None:
+            if conversation.user_id != user_id:
+                logger.warning(
+                    "User %d attempted to delete conversation %d without permission",
+                    user_id,
+                    conversation_id,
+                )
+                raise ValueError("You do not have permission to delete this conversation")
+        elif anonymous_session_id is not None:
+            if conversation.anonymous_session_id != anonymous_session_id:
+                logger.warning(
+                    "Anonymous session %s attempted to delete conversation %d without permission",
+                    anonymous_session_id,
+                    conversation_id,
+                )
+                raise ValueError("You do not have permission to delete this conversation")
+        else:
             raise ValueError("You do not have permission to delete this conversation")
 
         await self.ai_repo.delete_conversation(conversation_id)

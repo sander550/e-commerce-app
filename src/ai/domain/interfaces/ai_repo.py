@@ -21,6 +21,10 @@ class IAIRepository(ABC):
         pass
 
     @abstractmethod
+    async def get_conversations_by_anonymous_session(self, anonymous_session_id: str) -> list[Conversation]:
+        pass
+
+    @abstractmethod
     async def delete_conversation(self, conversation_id: int) -> None:
         pass
 
