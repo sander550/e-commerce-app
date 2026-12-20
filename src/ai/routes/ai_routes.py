@@ -25,8 +25,7 @@ from core.application.use_case_factories.ai_factories import (
     get_send_message_use_case,
 )
 
-from core.security.dependencies import auth_required, auth_optional
-from auth.domain.entities.user import User
+from core.security.dependencies import auth_optional
 import uuid
 
 router = APIRouter(prefix="/ai", tags=["AI"])
@@ -45,12 +44,11 @@ async def create_conversation(
     request: CreateConversationRequest,
     response: Response,
     req: Request,
-    current_user: User | None = Depends(auth_optional),
+    user_id: int | None = Depends(auth_optional),
     use_case: CreateConversationUseCase = Depends(get_create_conversation_use_case),
     get_conversations_use_case: GetConversationsUseCase = Depends(get_get_conversations_use_case),
 ):
     try:
-        user_id = current_user.id if current_user else None
         anonymous_session_id = None
 
         if user_id is None:
@@ -100,14 +98,15 @@ async def create_conversation(
 )
 async def get_conversations(
     request: Request,
-    current_user: User | None = Depends(auth_optional),
+    user_id: int | None = Depends(auth_optional),
     use_case: GetConversationsUseCase = Depends(get_get_conversations_use_case),
 ):
     try:
-
-
-        user_id = current_user.id if current_user else None
-        anonymous_session_id = request.cookies.get("anonymous_session_id") if user_id is None else None
+        anonymous_session_id = (
+            request.cookies.get("anonymous_session_id")
+            if user_id is None
+            else None
+        )
 
         return await use_case.execute(
             user_id=user_id,
@@ -128,11 +127,10 @@ async def get_conversations(
 async def delete_conversation(
     conversation_id: int,
     request: Request,
-    current_user: User | None = Depends(auth_optional),
+    user_id: int | None = Depends(auth_optional),
     use_case: DeleteConversationUseCase = Depends(get_delete_conversation_use_case),
 ):
     try:
-        user_id = current_user.id if current_user else None
         anonymous_session_id = request.cookies.get("anonymous_session_id") if user_id is None else None
         
         await use_case.execute(
@@ -155,11 +153,10 @@ async def delete_conversation(
 async def get_conversation(
     conversation_id: int,
     request: Request,
-    current_user: User | None = Depends(auth_optional),
+    user_id: int | None = Depends(auth_optional),
     use_case: GetConversationUseCase = Depends(get_get_conversation_use_case),
 ):
     try:
-        user_id = current_user.id if current_user else None
         anonymous_session_id = request.cookies.get("anonymous_session_id") if user_id is None else None
         
         return await use_case.execute(
@@ -182,11 +179,10 @@ async def get_conversation(
 async def get_conversation_messages(
     conversation_id: int,
     request: Request,
-    current_user: User | None = Depends(auth_optional),
+    user_id: int | None = Depends(auth_optional),
     use_case: GetConversationMessagesUseCase = Depends(get_get_conversation_messages_use_case),
 ):
     try:
-        user_id = current_user.id if current_user else None
         anonymous_session_id = request.cookies.get("anonymous_session_id") if user_id is None else None
         
         return await use_case.execute(
@@ -211,11 +207,10 @@ async def send_message(
     conversation_id: int,
     request: SendMessageRequest,
     req: Request,
-    current_user: User | None = Depends(auth_optional),
+    user_id: int | None = Depends(auth_optional),
     use_case: SendMessageUseCase = Depends(get_send_message_use_case),
 ):
     try:
-        user_id = current_user.id if current_user else None
         anonymous_session_id = req.cookies.get("anonymous_session_id") if user_id is None else None
         
         result = await use_case.execute(
