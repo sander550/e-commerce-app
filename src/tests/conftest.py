@@ -53,6 +53,9 @@ from auth.infrastructure.db.token_model import RefreshTokenModel
 from cart.infrastructure.db.cart_item_model import CartItemModel
 from cart.infrastructure.db.cart_model import CartModel
 from catalog.infrastructure.db.product_model import ProductModel
+from ai.infrastructure.db.conversation_model import ConversationModel
+from ai.infrastructure.db.message_model import MessageModel
+from ai.infrastructure.db.agent_state_model import AgentStateModel
 
 
 # ---------------------------------------------------------
