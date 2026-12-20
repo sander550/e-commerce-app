@@ -11,6 +11,6 @@ class EmbeddingService:
 
     async def embed(self, input: str):
         logger.debug("Generating embedding for input length=%d", len(input))
-        response = self.client.embedding(model=self.model_name, input=input)
+        response = await self.client.embedding(model=self.model_name, input=input)
         logger.debug("Embedding generated successfully")
         return response

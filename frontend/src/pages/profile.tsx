@@ -1,18 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import Header from "../components/Header";
+import ErrorScreen from "../components/ErrorScreen";
 
 export default function ProfilePage() {
   const navigate = useNavigate();
-
-  <Header />
-
-  const {
-    user,
-    loading: authLoading,
-    logout,
-  } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [messageType, setMessageType] = useState<'success' | 'error' | null>(null);
@@ -21,401 +14,179 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate("/login", {
-        replace: true,
-        state: { from: "/profile" },
-      });
+      navigate("/login", { replace: true, state: { from: "/profile" } });
     }
   }, [authLoading, user, navigate]);
 
   async function handleLogout() {
-    setLoggingOut(true);
-    setErrorMsg(null);
-    setRateLimited(false);
-
+    setLoggingOut(true); setErrorMsg(null); setRateLimited(false);
     try {
       await logout();
-
-      navigate("/", {
-        replace: true,
-      });
+      navigate("/", { replace: true });
     } catch (err) {
       console.error("Logout error:", err);
-
-      setErrorMsg(
-        "Unable to log out properly. Please try again."
-      );
+      setErrorMsg("Unable to log out properly. Please try again.");
       setMessageType('error');
-
-      setTimeout(() => {
-        setErrorMsg(null);
-        setMessageType(null);
-      }, 3000);
-
+      setTimeout(() => { setErrorMsg(null); setMessageType(null); }, 3000);
       setLoggingOut(false);
     }
   }
 
   if (authLoading || !user) {
     return (
-      <div className="profile-wrapper">
-        <div className="loading">
-          Loading profile...
-        </div>
-
-        <style>{`
-          .profile-wrapper {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #050505, #0a0f1a);
-            color: #e8e8ff;
-            font-family: Inter, sans-serif;
-            padding: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-
-          .loading {
-            font-size: 20px;
-            color: #7feaff;
-          }
-        `}</style>
+      <div className="profile-root">
+        <div className="loading-card">Loading profile…</div>
       </div>
     );
   }
 
   if (rateLimited) {
     return (
-      <div
-        style={{
-          minHeight: "100vh",
-          background: "linear-gradient(135deg, #050505, #0a0f1a)",
-          color: "#e8e8ff",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "24px",
-          fontFamily: "Inter, sans-serif",
-        }}
-      >
-        <div
-          style={{
-            width: "100%",
-            maxWidth: "520px",
-            background: "rgba(15,15,30,0.85)",
-            border: "1px solid rgba(255,170,0,0.35)",
-            borderRadius: "18px",
-            padding: "36px",
-            textAlign: "center",
-            boxShadow: "0 0 40px rgba(255,170,0,0.12)",
-          }}
-        >
-          <div
-            style={{
-              fontSize: "48px",
-              marginBottom: "16px",
-            }}
-          >
-            ⏳
-          </div>
-
-          <h1
-            style={{
-              margin: "0 0 12px",
-              color: "#ffdd7f",
-              fontSize: "28px",
-            }}
-          >
-            Too Many Requests
-          </h1>
-
-          <p
-            style={{
-              margin: "0 0 24px",
-              opacity: 0.8,
-              lineHeight: 1.6,
-            }}
-          >
-            You are sending requests too quickly. Please wait a moment and
-            try again.
-          </p>
-
-          <button
-            onClick={() => window.location.reload()}
-            style={{
-              padding: "11px 20px",
-              borderRadius: "12px",
-              border: "1px solid rgba(0,200,255,0.4)",
-              background: "rgba(0,200,255,0.2)",
-              color: "white",
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: "15px",
-            }}
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
+      <ErrorScreen
+        icon="⏱"
+        title="Too Many Requests"
+        message="You are sending requests too quickly. Please wait a moment and try again."
+        variant="warning"
+        autoRetry={true}
+        retryDelay={5000}
+      />
     );
   }
 
-  if (errorMsg) {
-    // Show error as toast, but still render the main page
-    // The toast will be displayed inline
-  }
-
   return (
-    <div className="profile-wrapper">
-      {errorMsg && (
-        <div className={`toast ${messageType || 'error'}`}>
-          {errorMsg}
-        </div>
-      )}
+    <div className="profile-root">
       <style>{`
-        .profile-wrapper {
-          min-height: 100vh;
-          background: linear-gradient(135deg, #050505, #0a0f1a);
-          color: #e8e8ff;
-          font-family: Inter, sans-serif;
-          padding: 40px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          animation: fadeIn 0.6s ease;
+        /* =====================================================
+           PROFILE PAGE - Warm Minimalist Theme
+           ===================================================== */
+        
+        :root {
+          --bg: #faf8f5; --bg-elevated: #ffffff; --bg-muted: #f3f0eb;
+          --fg: #1c1a18; --fg-muted: #6b6660; --fg-subtle: #a8a098;
+          --brand: #c45d3d; --brand-light: #d97a5a; --brand-pale: #fceee8; --brand-dark: #9d4a2f;
+          --accent: #7d9b76; --accent-light: #9abd93; --accent-pale: #eef5ed;
+          --success: #6b8e5c; --success-pale: #eef5ec;
+          --error: #c04d4d; --error-pale: #fceeee;
+          --warning: #c9823c; --warning-pale: #fdf3e7;
+          --border: #e8e4df; --border-strong: #ddd8d3;
+          --shadow-sm: 0 1px 2px rgba(28,26,24,0.04), 0 1px 4px rgba(28,26,24,0.03);
+          --shadow-md: 0 4px 12px rgba(28,26,24,0.06), 0 2px 4px rgba(28,26,24,0.04);
+          --shadow-lg: 0 12px 32px rgba(28,26,24,0.08), 0 4px 12px rgba(28,26,24,0.05);
+          --shadow-xl: 0 20px 48px rgba(28,26,24,0.1), 0 8px 16px rgba(28,26,24,0.06);
+          --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 9999px;
+          --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+          --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+          --transition-spring: 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
+        .profile-root { min-height: 100vh; background: var(--bg); color: var(--fg); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
+        .page-wrapper { max-width: 520px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; }
 
-        @keyframes waveMove {
-          0% {
-            transform: translateX(-40px);
-            opacity: 0.4;
-          }
+        .header-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 40px; flex-wrap: wrap; }
+        .brand { font-size: 28px; font-weight: 800; color: var(--fg); letter-spacing: -0.02em; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .brand-mark { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; box-shadow: var(--shadow-md); }
 
-          50% {
-            transform: translateX(40px);
-            opacity: 0.8;
-          }
+        .back-link { padding: 10px 20px; border-radius: var(--radius-full); background: var(--bg-elevated); border: 1px solid var(--border); color: var(--fg-muted); font-weight: 600; font-size: 14px; text-decoration: none; transition: all var(--transition-fast); box-shadow: var(--shadow-sm); }
+        .back-link:hover { background: var(--brand-pale); border-color: var(--brand); color: var(--brand); }
 
-          100% {
-            transform: translateX(-40px);
-            opacity: 0.4;
-          }
-        }
+        .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); padding: 14px 24px; border-radius: var(--radius-lg); font-weight: 600; font-size: 14px; box-shadow: var(--shadow-xl); z-index: 1000; animation: toastIn 0.4s var(--transition-spring); max-width: 90vw; text-align: center; }
+        .toast.success { background: var(--success-pale); border: 1px solid var(--success); color: var(--success); }
+        .toast.error { background: var(--error-pale); border: 1px solid var(--error); color: var(--error); }
+        @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-        @keyframes floatAvatar {
-          0% {
-            transform: translateY(0px);
-          }
+        .avatar-container { position: relative; width: 160px; height: 160px; margin-bottom: 32px; display: flex; align-items: center; justify-content: center; }
+        .avatar-ring { position: absolute; inset: -4px; border-radius: 50%; background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%); animation: spin 8s linear infinite; opacity: 0.3; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .avatar-ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--bg); }
+        .avatar-icon { font-size: 72px; color: var(--brand); text-shadow: 0 0 20px rgba(196, 93, 61, 0.3); z-index: 2; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-          50% {
-            transform: translateY(-8px);
-          }
+        .card { width: 100%; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 32px; box-shadow: var(--shadow-md); text-align: center; }
 
-          100% {
-            transform: translateY(0px);
-          }
-        }
+        .title { font-size: 26px; font-weight: 700; color: var(--fg); margin-bottom: 24px; letter-spacing: -0.01em; }
 
-        .avatar-container {
-          position: relative;
-          width: 180px;
-          height: 180px;
-          margin-bottom: 40px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
+        .info-list { display: flex; flex-direction: column; gap: 16px; text-align: left; margin-bottom: 28px; }
+        .info-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--bg-muted); border: 1px solid var(--border); border-radius: var(--radius-md); transition: all var(--transition-fast); }
+        .info-item:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+        .info-label { font-size: 13.5px; font-weight: 600; color: var(--fg-subtle); text-transform: uppercase; letter-spacing: 0.06em; }
+        .info-value { font-size: 15.5px; font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
 
-        .avatar-wave {
-          position: absolute;
-          width: 180px;
-          height: 180px;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(0,200,255,0.25) 0%,
-            rgba(0,200,255,0.05) 70%,
-            transparent 100%
-          );
-          animation: waveMove 3.5s infinite ease-in-out;
-          filter: blur(12px);
-        }
+        .btn-group { display: flex; flex-direction: column; gap: 12px; }
+        .btn { width: 100%; padding: 14px 24px; border-radius: var(--radius-md); font-weight: 600; font-size: 15px; cursor: pointer; transition: all var(--transition-fast); display: flex; align-items: center; justify-content: center; gap: 10px; border: none; }
+        .btn-primary { background: var(--brand); color: white; box-shadow: 0 2px 8px rgba(196, 93, 61, 0.25); }
+        .btn-primary:hover:not(:disabled) { background: var(--brand-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(196, 93, 61, 0.35); }
+        .btn-primary:active:not(:disabled) { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--fg-muted); box-shadow: var(--shadow-sm); }
+        .btn-secondary:hover { background: var(--brand-pale); border-color: var(--brand); color: var(--brand); }
 
-        .avatar-icon {
-          font-size: 80px;
-          color: #7feaff;
-          text-shadow: 0 0 15px rgba(0,200,255,0.6);
-          animation: floatAvatar 3s infinite ease-in-out;
-          z-index: 2;
-        }
-
-        .glass-card {
-          width: 100%;
-          max-width: 520px;
-          padding: 32px;
-          border-radius: 20px;
-          background: rgba(15, 15, 30, 0.75);
-          backdrop-filter: blur(25px);
-          border: 1px solid rgba(0,200,255,0.25);
-          box-shadow: 0 0 40px rgba(0,200,255,0.15);
-          text-align: center;
-          box-sizing: border-box;
-        }
-
-        .title {
-          font-size: 30px;
-          font-weight: 700;
-          margin-bottom: 20px;
-          color: #00c8ff;
-          text-shadow: 0 0 10px rgba(0,200,255,0.4);
-        }
-
-        .info {
-          font-size: 18px;
-          margin-bottom: 10px;
-        }
-
-        .logout-btn,
-        .back-btn {
-          margin-top: 20px;
-          padding: 12px 20px;
-          border-radius: 12px;
-          border: none;
-          color: white;
-          font-size: 16px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: 0.25s;
-        }
-
-        .logout-btn {
-          background: rgba(255,80,80,0.25);
-          border: 1px solid rgba(255,80,80,0.4);
-        }
-
-        .logout-btn:hover:not(:disabled) {
-          background: rgba(255,80,80,0.35);
-          transform: scale(1.05);
-        }
-
-        .logout-btn:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-
-        .back-btn {
-          background: rgba(0,200,255,0.25);
-          border: 1px solid rgba(0,200,255,0.4);
-        }
-
-        .back-btn:hover {
-          background: rgba(0,200,255,0.35);
-          transform: scale(1.05);
-        }
-
-        .toast {
-          position: fixed;
-          z-index: 9999;
-          top: 24px;
-          left: 50%;
-          transform: translateX(-50%);
-          padding: 14px 24px;
-          border-radius: 12px;
-          font-weight: 700;
-          font-size: 15px;
-          box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-          animation: toastIn 0.3s ease;
-          max-width: 90vw;
-          text-align: center;
-        }
-
-        .toast.success {
-          background: rgba(0, 50, 0, 0.95);
-          border: 1px solid #00aa00;
-          color: #88ff88;
-        }
-
-        .toast.error {
-          background: rgba(50, 0, 0, 0.95);
-          border: 1px solid #ff4444;
-          color: #ff8888;
-        }
-
-        @keyframes toastIn {
-          from {
-            opacity: 0;
-            transform: translate(-50%, -10px);
-          }
-          to {
-            opacity: 1;
-            transform: translate(-50%, 0);
-          }
-        }
+        .loading-card { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
+        .loading-inner { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 48px 32px; text-align: center; box-shadow: var(--shadow-lg); color: var(--brand); font-weight: 700; font-size: 18px; }
 
         @media (max-width: 600px) {
-          .profile-wrapper {
-            padding: 20px;
-          }
-
-          .glass-card {
-            padding: 24px;
-          }
+          .page-wrapper { padding: 32px 16px; }
+          .brand { font-size: 24px; }
+          .brand-mark { width: 36px; height: 36px; font-size: 16px; }
+          .card { padding: 24px; }
         }
       `}</style>
 
-      <div className="avatar-container">
-        <div className="avatar-wave"></div>
-        <div className="avatar-icon">👤</div>
-      </div>
+      <div className="page-wrapper">
+        <header className="header-bar">
+          <a href="/" className="brand" onClick={() => navigate("/")}>
+            <span className="brand-mark">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
+              </svg>
+            </span>
+            Ecommarce
+          </a>
+          <Link to="/" className="back-link">← Back to Store</Link>
+        </header>
 
-      <div className="glass-card">
-        <div className="title">
-          Your Profile
+        {errorMsg && (
+          <div className={`toast ${messageType}`}>{errorMsg}</div>
+        )}
+
+        <div className="avatar-container">
+          <div className="avatar-ring"></div>
+          <div className="avatar-icon">👤</div>
         </div>
 
-        <div className="info">
-          <strong>ID:</strong> {user.id}
-        </div>
+        <section className="card">
+          <h1 className="title">Your Profile</h1>
 
-        <div className="info">
-          <strong>Email:</strong> {user.email}
-        </div>
+          <div className="info-list">
+            <div className="info-item">
+              <span className="info-label">User ID</span>
+              <span className="info-value">{user.id}</span>
+            </div>
+            <div className="info-item">
+              <span className="info-label">Email</span>
+              <span className="info-value">{user.email}</span>
+            </div>
+            <div className="info-item">
+              <span className="info-label">Active</span>
+              <span className="info-value" style={{ color: user.is_active ? "var(--success)" : "var(--error)" }}>
+                {user.is_active ? "Yes" : "No"}
+              </span>
+            </div>
+            <div className="info-item">
+              <span className="info-label">Member Since</span>
+              <span className="info-value">{user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : "—"}</span>
+            </div>
+          </div>
 
-        <div className="info">
-          <strong>Active:</strong>{" "}
-          {user.is_active?.toString()}
-        </div>
-
-        <div className="info">
-          <strong>Created:</strong> {user.created_at}
-        </div>
-
-        <button
-          className="logout-btn"
-          onClick={handleLogout}
-          disabled={loggingOut}
-        >
-          {loggingOut ? "Logging out..." : "Logout"}
-        </button>
-
-        <button
-          className="back-btn"
-          onClick={() => navigate("/")}
-        >
-          ← Back to Store
-        </button>
+          <div className="btn-group">
+            <button className="btn btn-primary" onClick={handleLogout} disabled={loggingOut}>
+              {loggingOut ? "Logging out…" : "Logout"}
+            </button>
+            <button className="btn btn-secondary" onClick={() => navigate("/")}>
+              ← Back to Store
+            </button>
+          </div>
+        </section>
       </div>
     </div>
   );

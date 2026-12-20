@@ -1,3 +1,4 @@
+import re
 from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select, update
@@ -131,16 +132,33 @@ class ProductRepository(IProductRepository):
         await self.session.commit()
 
     async def search_keyword(self, query: str):
-        query_lower = query.lower()
+        stopwords = {
+            "the", "and", "for", "with", "under", "over", "from", "that",
+            "this", "want", "need", "find", "show", "some", "please", "you",
+            "your", "have", "looking", "about", "would", "could", "give",
+            "cheap", "cheapest", "expensive", "best", "good", "price", "one",
+        }
+
+        tokens = sorted({
+            token
+            for token in re.findall(r"[a-z0-9]+", query.lower())
+            if len(token) >= 3 and token not in stopwords
+        })
+
+        if not tokens:
+            return []
+
+        token_pattern = re.compile(
+            r"\b(?:" + "|".join(re.escape(token) for token in tokens) + r")\b"
+        )
 
         products = await self.list()
 
         matched_ids = []
         for p in products:
-            name = p.name.lower()
-            desc = (p.description or "").lower()
+            text = f"{p.name} {p.description or ''}".lower()
 
-            if query_lower in name or query_lower in desc:
+            if token_pattern.search(text):
                 matched_ids.append(p.id)
 
         return matched_ids
