@@ -6,6 +6,7 @@ A full-stack e-commerce application built with **Domain-Driven Design (DDD)**, h
 
 - 🛍️ Complete shopping experience with products, categories, carts and orders
 - 🔍 Hybrid search combining PostgreSQL keyword search and pgvector semantic search
+- 🤖 Stateful LLM chatbot that extracts user requirements, maintains conversation context and searches the product catalogue to provide relevant recommendations. Logged-in users can maintain their chat, while logged-out users are limited to one chat.
 - 💳 PayPal Sandbox payment integration
 - 🔄 Event-Driven Architecture (EDA) for post-payment processing
 - 🔐 Authentication and session management
